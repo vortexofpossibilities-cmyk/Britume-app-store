@@ -1,68 +1,61 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f2f3f5"><title>BRITUME APP STORE</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fb" />
+  <title>BRITUME APP STORE — Account</title>
+  <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body>
-<div class="app-shell">
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="Britume home"><span class="brand-mark">B</span><span><b>BRITUME</b><small>APP STORE</small></span></a>
-    <nav class="desktop-nav"><button data-page="home" class="nav-link active">Home</button><button data-page="explore" class="nav-link">Explore</button><button data-page="downloads" class="nav-link">Downloads</button><button data-page="developer" class="nav-link">Developer</button></nav>
-    <button class="icon-btn" id="profileBtn" title="Profile">☺</button>
-  </header>
+  <main class="shell">
+    <header class="brand"><div class="brand-mark">B</div><div><strong>BRITUME</strong><span>APP STORE</span></div></header>
+    <section class="panel">
+      <nav class="tabs" aria-label="Account screens">
+        <button class="tab active" data-screen="login">Sign in</button>
+        <button class="tab" data-screen="signup">Create account</button>
+      </nav>
 
-  <main>
-    <section id="home" class="page active">
-      <div class="hero neumorph">
-        <div class="hero-copy"><span class="eyebrow">DISCOVER SOMETHING NEW</span><h1>Your next favourite<br>app is here.</h1><p>Explore apps and games from independent developers.</p>
-          <div class="search-wrap"><span>⌕</span><input id="homeSearch" placeholder="Search apps, games and developers..." aria-label="Search apps"><button id="searchGo">Search</button></div>
-        </div>
-        <div class="hero-art"><div class="orb orb-one">✦</div><div class="orb orb-two">B</div><div class="orb orb-three">⌘</div></div>
-      </div>
-      <div class="section-head"><div><span class="eyebrow">BROWSE</span><h2>Explore categories</h2></div><button class="text-btn" data-goto="explore">See all →</button></div>
-      <div class="category-grid" id="categoryGrid"></div>
-      <div class="section-head"><div><span class="eyebrow">HANDPICKED</span><h2>Featured apps</h2></div><button class="text-btn" data-goto="explore">View all →</button></div>
-      <div class="app-grid" id="featuredGrid"></div>
-    </section>
+      <form id="login-form" class="screen">
+        <h1>Welcome back</h1><p class="muted">Sign in to your BRITUME account.</p>
+        <label>Email address<input id="login-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password<input id="login-password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+        <button class="primary" type="submit">Sign in</button>
+        <button class="link" type="button" id="show-reset">Forgot password?</button>
+      </form>
 
-    <section id="explore" class="page">
-      <div class="page-heading"><span class="eyebrow">THE MARKETPLACE</span><h1>Explore apps</h1><p>Find tools, games and ideas worth keeping.</p></div>
-      <div class="filter-row"><input id="exploreSearch" class="field" placeholder="Search by app or developer..."><select id="categoryFilter" class="field"><option value="All">All categories</option></select><select id="sortFilter" class="field"><option value="featured">Featured first</option><option value="name">Name A–Z</option></select></div>
-      <div class="app-grid" id="exploreGrid"></div>
-      <p id="emptyState" class="empty hidden">No apps match that search yet.</p>
-    </section>
+      <form id="signup-form" class="screen hidden">
+        <h1>Create your account</h1><p class="muted">Join BRITUME and keep your apps in one place.</p>
+        <label>Full name<input id="signup-name" type="text" autocomplete="name" required placeholder="Your full name"></label>
+        <label>Email address<input id="signup-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password<input id="signup-password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+        <label>Confirm password<input id="signup-confirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter password again"></label>
+        <label class="check"><input id="terms" type="checkbox" required> I agree to the terms and privacy policy.</label>
+        <button class="primary" type="submit">Create account</button>
+      </form>
 
-    <section id="downloads" class="page">
-      <div class="page-heading"><span class="eyebrow">YOUR LIBRARY</span><h1>Downloads</h1><p>Your saved apps and download activity.</p></div>
-      <div class="neumorph panel"><div class="panel-icon">↓</div><h2>Your library starts here</h2><p>Save an app from its details page and it will appear here on this device.</p><button class="primary-btn" data-goto="explore">Explore apps</button></div>
-      <div id="savedApps" class="app-grid"></div>
-    </section>
+      <form id="reset-form" class="screen hidden">
+        <h1>Reset password</h1><p class="muted">We'll email you a secure password-reset link.</p>
+        <label>Email address<input id="reset-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <button class="primary" type="submit">Send reset link</button>
+        <button class="link" type="button" id="back-login">Back to sign in</button>
+      </form>
 
-    <section id="developer" class="page">
-      <div class="page-heading"><span class="eyebrow">PUBLISH WITH BRITUME</span><h1>Developer centre</h1><p>Prepare your app listing and manage your marketplace presence.</p></div>
-      <div class="stats-grid"><div class="neumorph stat"><small>FREE STORAGE</small><strong>1 GB</strong><span>Included allowance</span></div><div class="neumorph stat"><small>STORAGE UPGRADE</small><strong>$4</strong><span>One-time · 2 GB total</span></div><div class="neumorph stat"><small>APP PREMIUM</small><strong>$1</strong><span>Per app · proposed</span></div></div>
-      <div class="developer-layout">
-        <form id="submitForm" class="neumorph form-card">
-          <div class="section-head compact"><div><span class="eyebrow">NEW LISTING</span><h2>Submit an app</h2></div></div>
-          <label>App name<input class="field" name="name" required maxlength="60" placeholder="e.g. My Brilliant App"></label>
-          <label>Category<select class="field" name="category" required><option value="">Choose category</option><option>Productivity</option><option>Games</option><option>Education</option><option>Business</option><option>Finance</option><option>Entertainment</option><option>Health & Fitness</option><option>Tools</option></select></label>
-          <label>Short description<textarea class="field" name="description" required maxlength="180" rows="3" placeholder="What does your app do?"></textarea></label>
-          <label>Developer name<input class="field" name="developer" required maxlength="60" placeholder="Your developer name"></label>
-          <label>App package file (APK)<input class="field file-field" type="file" name="apk" accept=".apk,application/vnd.android.package-archive"><small class="hint">Prototype only: the selected file is not uploaded to a server.</small></label>
-          <button class="primary-btn" type="submit">Save draft listing</button><p id="submitMessage" class="form-message" role="status"></p>
-        </form>
-        <aside class="neumorph info-card"><span class="eyebrow">PUBLISHING PROCESS</span><h2>Checks before publishing</h2><ol><li>Complete your app listing.</li><li>Upload a valid, signed Android package.</li><li>Automated security and policy checks.</li><li>Eligible submissions can publish; flagged apps go to review.</li></ol><div class="notice">Automatic approval is a planned workflow. This prototype saves draft listings only; it does not scan or publish APK files.</div></aside>
-      </div>
-      <div class="section-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Your app drafts</h2></div></div><div id="developerApps" class="app-grid"></div>
+      <section id="profile-screen" class="screen hidden">
+        <div class="avatar" id="avatar">B</div>
+        <h1 id="profile-name">Your account</h1><p class="muted" id="profile-email"></p>
+        <div class="profile-row"><span>Account</span><strong>Customer</strong></div>
+        <div class="profile-row"><span>Downloads</span><strong>Coming in a later step</strong></div>
+        <div class="profile-row"><span>Purchase history</span><strong>Coming in a later step</strong></div>
+        <button class="primary danger" id="signout" type="button">Sign out</button>
+      </section>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <footer>Discover · Download · Develop</footer>
     </section>
+    <p class="fineprint">Secure account access powered by Supabase Auth when configured.</p>
   </main>
-  <footer><span>© 2026 BRITUME APP STORE</span><span>Discover · Download · Develop</span></footer>
-</div>
-
-<div class="bottom-nav"><button data-page="home" class="active"><b>⌂</b><span>Home</span></button><button data-page="explore"><b>⌕</b><span>Explore</span></button><button data-page="downloads"><b>↓</b><span>Library</span></button><button data-page="developer"><b>＋</b><span>Develop</span></button></div>
-<div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailName"><div class="modal-card neumorph"><button class="close-btn" id="closeModal" aria-label="Close">×</button><div id="detailContent"></div></div></div>
-<div id="toast" class="toast" role="status"></div>
-<script src="app.js"></script>
-</body></html>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="src/config.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

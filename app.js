@@ -1,29 +1,115 @@
-const categories=[["Productivity","⚡","Organise your day"],["Games","🎮","Play and discover"],["Education","🎓","Learn something new"],["Business","▣","Tools for work"],["Finance","◈","Money management"],["Entertainment","♫","Watch and listen"],["Health & Fitness","✚","Wellness tools"],["Tools","⚙","Useful utilities"]];
-const initialApps=[
-{id:"focus",name:"Focus Flow",category:"Productivity",developer:"Britume Studio",description:"A calm workspace to organise tasks, plan your day and stay focused.",icon:"◉",price:"Free",rating:"4.8",featured:true},
-{id:"pixel",name:"Pixel Quest",category:"Games",developer:"Northstar Games",description:"A colourful puzzle adventure with clever levels and daily challenges.",icon:"✦",price:"Free",rating:"4.7",featured:true},
-{id:"learn",name:"Learnly",category:"Education",developer:"Bright Path Labs",description:"Build new skills with bite-sized lessons and progress tracking.",icon:"✎",price:"Free",rating:"4.9",featured:true},
-{id:"ledger",name:"Pocket Ledger",category:"Finance",developer:"Clear Numbers",description:"A simple way to track spending and understand your budget.",icon:"▤",price:"$1.99",rating:"4.6",featured:false},
-{id:"studio",name:"Creator Studio",category:"Tools",developer:"Mono Works",description:"Create, organise and share your creative projects.",icon:"✧",price:"Free",rating:"4.5",featured:false},
-{id:"move",name:"Move Daily",category:"Health & Fitness",developer:"Everyday Motion",description:"Simple movement plans and healthy daily habits.",icon:"↗",price:"Free",rating:"4.8",featured:false}
-];
-const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
-const getApps=()=>{try{return [...initialApps,...JSON.parse(localStorage.getItem("britumeDrafts")||"[]")]}catch{return initialApps}};
-const saved=()=>{try{return JSON.parse(localStorage.getItem("britumeSaved")||"[]")}catch{return []}};
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
-function go(page){$$(".page").forEach(p=>p.classList.toggle("active",p.id===page));$$("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"});if(page==="explore")renderExplore();if(page==="downloads")renderSaved();if(page==="developer")renderDeveloper()}
-function card(a){return `<article class="app-card" data-app="${a.id}" tabindex="0"><div class="app-icon">${a.icon||"◈"}</div><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p><div class="app-meta"><span>${esc(a.category)}</span><span class="tag">${esc(a.price||"Free")}</span></div></article>`}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderCategories(){ $("#categoryGrid").innerHTML=categories.map(c=>`<button class="category" data-category="${c[0]}"><span class="cat-icon">${c[1]}</span><span><b>${c[0]}</b><small>${c[2]}</small></span></button>`).join("");$("#categoryFilter").innerHTML='<option value="All">All categories</option>'+categories.map(c=>`<option>${c[0]}</option>`).join("")}
-function renderHome(){ $("#featuredGrid").innerHTML=getApps().filter(a=>a.featured).slice(0,6).map(card).join("")}
-function renderExplore(){let q=($("#exploreSearch").value||"").toLowerCase(),cat=$("#categoryFilter").value,sort=$("#sortFilter").value;let arr=getApps().filter(a=>(cat==="All"||a.category===cat)&&[a.name,a.developer,a.description,a.category].join(" ").toLowerCase().includes(q));if(sort==="name")arr.sort((a,b)=>a.name.localeCompare(b.name));$("#exploreGrid").innerHTML=arr.map(card).join("");$("#emptyState").classList.toggle("hidden",arr.length>0)}
-function renderSaved(){let ids=saved(),arr=getApps().filter(a=>ids.includes(a.id));$("#savedApps").innerHTML=arr.map(card).join("")}
-function renderDeveloper(){let drafts=JSON.parse(localStorage.getItem("britumeDrafts")||"[]");$("#developerApps").innerHTML=drafts.length?drafts.map(a=>`<article class="app-card"><div class="app-icon">${a.icon||"◈"}</div><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p><div class="app-meta"><span>${esc(a.category)}</span><span class="tag">Draft saved</span></div></article>`).join(""):'<p class="empty">Your submitted drafts will appear here.</p>'}
-function openDetail(id){let a=getApps().find(x=>x.id===id);if(!a)return;let isSaved=saved().includes(id);$("#detailContent").innerHTML=`<div class="detail-icon">${a.icon||"◈"}</div><span class="eyebrow">${esc(a.category)}</span><h2 id="detailName">${esc(a.name)}</h2><p class="muted">${esc(a.developer)} · ★ ${a.rating||"New"}</p><p>${esc(a.description)}</p><div class="app-meta"><span class="tag">${esc(a.price||"Free")}</span><span class="tag">Android listing</span></div><button class="primary-btn" id="saveApp">${isSaved?"Remove from library":"Add to library"}</button><p class="hint">Demo interaction: this saves the listing to your local library. It does not download or install an APK yet.</p>`;$("#detailModal").classList.remove("hidden");$("#saveApp").onclick=()=>{let ids=saved();ids=isSaved?ids.filter(x=>x!==id):[...ids,id];localStorage.setItem("britumeSaved",JSON.stringify(ids));$("#detailModal").classList.add("hidden");renderSaved();toast(isSaved?"Removed from library":"Saved to your library")}}
-document.addEventListener("click",e=>{let nav=e.target.closest("[data-page]");if(nav)go(nav.dataset.page);let goto=e.target.closest("[data-goto]");if(goto)go(goto.dataset.goto);let cat=e.target.closest("[data-category]");if(cat){go("explore");$("#categoryFilter").value=cat.dataset.category;renderExplore()}let app=e.target.closest("[data-app]");if(app)openDetail(app.dataset.app)});
-$("#closeModal").onclick=()=>$("#detailModal").classList.add("hidden");$("#detailModal").addEventListener("click",e=>{if(e.target.id==="detailModal")$("#detailModal").classList.add("hidden")});
-$("#exploreSearch").addEventListener("input",renderExplore);$("#categoryFilter").addEventListener("change",renderExplore);$("#sortFilter").addEventListener("change",renderExplore);
-$("#homeSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){$("#exploreSearch").value=e.target.value;go("explore");renderExplore()}});$("#searchGo").onclick=()=>{$("#exploreSearch").value=$("#homeSearch").value;go("explore");renderExplore()};
-$("#submitForm").addEventListener("submit",e=>{e.preventDefault();let f=new FormData(e.target),a={id:"draft-"+Date.now(),name:f.get("name"),category:f.get("category"),description:f.get("description"),developer:f.get("developer"),price:"Pending",icon:"◈",featured:false};let drafts=JSON.parse(localStorage.getItem("britumeDrafts")||"[]");drafts.unshift(a);localStorage.setItem("britumeDrafts",JSON.stringify(drafts));$("#submitMessage").textContent="Draft saved on this device. Server upload and review are not connected yet.";e.target.reset();renderDeveloper();toast("App listing draft saved")});
-$("#profileBtn").onclick=()=>toast("Customer and developer accounts are planned for the next milestone.");
-renderCategories();renderHome();
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const message = $("message");
+  const forms = ["login-form", "signup-form", "reset-form"];
+  let supabase = null;
+
+  const configured = window.BRITUME_SUPABASE_URL &&
+    window.BRITUME_SUPABASE_ANON_KEY &&
+    !window.BRITUME_SUPABASE_URL.includes("YOUR-PROJECT") &&
+    !window.BRITUME_SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+
+  if (configured && window.supabase?.createClient) {
+    supabase = window.supabase.createClient(
+      window.BRITUME_SUPABASE_URL,
+      window.BRITUME_SUPABASE_ANON_KEY
+    );
+  }
+
+  function say(text, error = false) {
+    message.textContent = text;
+    message.classList.toggle("error", error);
+  }
+  function show(screen) {
+    forms.forEach(id => $(id).classList.toggle("hidden", id !== `${screen}-form`));
+    $("profile-screen").classList.toggle("hidden", screen !== "profile");
+    document.querySelectorAll(".tab").forEach(btn =>
+      btn.classList.toggle("active", btn.dataset.screen === screen));
+    say("");
+  }
+  function requireBackend() {
+    if (!supabase) {
+      say("Connect Supabase first: edit src/config.js and follow README.md.", true);
+      return false;
+    }
+    return true;
+  }
+  function showProfile(user) {
+    $("profile-name").textContent = user.user_metadata?.full_name || "Your account";
+    $("profile-email").textContent = user.email || "";
+    $("avatar").textContent = ($("profile-name").textContent.trim()[0] || "B").toUpperCase();
+    forms.forEach(id => $(id).classList.add("hidden"));
+    $("profile-screen").classList.remove("hidden");
+    document.querySelectorAll(".tab").forEach(btn => btn.classList.remove("active"));
+    say("You're signed in.");
+  }
+
+  document.querySelectorAll(".tab").forEach(btn =>
+    btn.addEventListener("click", () => show(btn.dataset.screen)));
+  $("show-reset").addEventListener("click", () => show("reset"));
+  $("back-login").addEventListener("click", () => show("login"));
+
+  $("signup-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!requireBackend()) return;
+    const password = $("signup-password").value;
+    if (password !== $("signup-confirm").value) return say("The passwords do not match.", true);
+    const button = event.submitter; button.disabled = true;
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: $("signup-email").value.trim(),
+        password,
+        options: { data: { full_name: $("signup-name").value.trim() } }
+      });
+      if (error) throw error;
+      if (data.session && data.user) showProfile(data.user);
+      else say("Account created. Check your email to verify your address before signing in.");
+      event.target.reset();
+    } catch (e) { say(e.message || "Could not create account.", true); }
+    finally { button.disabled = false; }
+  });
+
+  $("login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!requireBackend()) return;
+    const button = event.submitter; button.disabled = true;
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: $("login-email").value.trim(), password: $("login-password").value
+      });
+      if (error) throw error;
+      showProfile(data.user);
+    } catch (e) { say(e.message || "Could not sign in.", true); }
+    finally { button.disabled = false; }
+  });
+
+  $("reset-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!requireBackend()) return;
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail($("reset-email").value.trim(), {
+        redirectTo: window.location.origin
+      });
+      if (error) throw error;
+      say("If that email belongs to an account, a password-reset link will be sent.");
+    } catch (e) { say(e.message || "Could not send reset email.", true); }
+  });
+
+  $("signout").addEventListener("click", async () => {
+    if (!requireBackend()) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) say(error.message, true);
+    else { show("login"); say("You've signed out."); }
+  });
+
+  if (supabase) {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) showProfile(data.session.user);
+    });
+    supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) showProfile(session.user);
+    });
+  } else {
+    say("Preview mode: connect Supabase to enable real accounts.");
+  }
+})();
