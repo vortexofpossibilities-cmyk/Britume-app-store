@@ -1,61 +1,94 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f4f6fb" />
-  <title>BRITUME APP STORE — Account</title>
-  <link rel="stylesheet" href="src/styles.css" />
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>BRITUME APP STORE — Developer Centre</title>
+  <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
-  <main class="shell">
-    <header class="brand"><div class="brand-mark">B</div><div><strong>BRITUME</strong><span>APP STORE</span></div></header>
-    <section class="panel">
-      <nav class="tabs" aria-label="Account screens">
-        <button class="tab active" data-screen="login">Sign in</button>
-        <button class="tab" data-screen="signup">Create account</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="mark">B</span><span><b>BRITUME</b><small>DEVELOPER CENTRE</small></span></a>
+      <nav>
+        <button class="nav active" data-page="overview">Overview</button>
+        <button class="nav" data-page="apps">My applications</button>
+        <button class="nav" data-page="profile">Developer profile</button>
+        <button class="nav" data-page="settings">Account settings</button>
       </nav>
+      <div class="side-note">Build · Publish · Grow</div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><span class="eyebrow">BRITUME APP STORE</span><h1>Developer Centre</h1></div><button id="signout" class="outline hidden">Sign out</button></header>
 
-      <form id="login-form" class="screen">
-        <h1>Welcome back</h1><p class="muted">Sign in to your BRITUME account.</p>
-        <label>Email address<input id="login-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-        <label>Password<input id="login-password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
-        <button class="primary" type="submit">Sign in</button>
-        <button class="link" type="button" id="show-reset">Forgot password?</button>
-      </form>
+      <section id="register-page" class="auth-card">
+        <div class="auth-intro"><span class="eyebrow">START BUILDING</span><h2>Become a BRITUME developer</h2><p>Create your developer profile to prepare and manage app listings.</p></div>
+        <form id="developer-form">
+          <label>Developer type<select id="developer-type" required><option value="individual">Individual</option><option value="business">Business / Organisation</option></select></label>
+          <label>Developer or organisation name<input id="developer-name" required maxlength="80" placeholder="Your public developer name"></label>
+          <label>Contact email<input id="developer-email" type="email" required placeholder="you@example.com"></label>
+          <label>Country or region<input id="developer-country" required placeholder="e.g. Botswana"></label>
+          <label>Short developer description<textarea id="developer-description" rows="3" maxlength="400" placeholder="Tell customers about your work (optional)"></textarea></label>
+          <label class="check"><input id="developer-terms" type="checkbox" required> I agree to the developer terms and app publishing policies.</label>
+          <button class="primary" type="submit">Create developer profile</button>
+        </form>
+        <p class="hint">This starter saves a local draft. Connect Supabase to enable real sign-in and cloud profiles.</p>
+      </section>
 
-      <form id="signup-form" class="screen hidden">
-        <h1>Create your account</h1><p class="muted">Join BRITUME and keep your apps in one place.</p>
-        <label>Full name<input id="signup-name" type="text" autocomplete="name" required placeholder="Your full name"></label>
-        <label>Email address<input id="signup-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-        <label>Password<input id="signup-password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
-        <label>Confirm password<input id="signup-confirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter password again"></label>
-        <label class="check"><input id="terms" type="checkbox" required> I agree to the terms and privacy policy.</label>
-        <button class="primary" type="submit">Create account</button>
-      </form>
+      <section id="dashboard-page" class="page hidden">
+        <div class="welcome"><div><span class="eyebrow">YOUR WORKSPACE</span><h2 id="welcome-name">Welcome, developer</h2><p>Manage your developer presence on BRITUME.</p></div><span class="status">Profile created</span></div>
+        <div class="stats">
+          <article class="stat"><span>Applications</span><strong id="app-count">0</strong><small>App drafts in this browser</small></article>
+          <article class="stat"><span>Published apps</span><strong>0</strong><small>Publishing comes later</small></article>
+          <article class="stat"><span>Downloads</span><strong>—</strong><small>Analytics comes later</small></article>
+        </div>
+        <div class="section-head"><div><h3>Quick actions</h3><p>Start preparing your first app listing.</p></div><button class="primary compact" id="new-app">Create app draft</button></div>
+        <div class="quick-grid">
+          <button class="quick" data-go="apps"><b>My applications</b><span>View and organise your app drafts →</span></button>
+          <button class="quick" data-go="profile"><b>Developer profile</b><span>Update your public developer details →</span></button>
+        </div>
+        <div class="notice"><b>Publishing is not enabled yet.</b><p>App uploads, security checks, review, publishing, payments and payouts will be built in later steps.</p></div>
+      </section>
 
-      <form id="reset-form" class="screen hidden">
-        <h1>Reset password</h1><p class="muted">We'll email you a secure password-reset link.</p>
-        <label>Email address<input id="reset-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-        <button class="primary" type="submit">Send reset link</button>
-        <button class="link" type="button" id="back-login">Back to sign in</button>
-      </form>
+      <section id="apps-page" class="page hidden">
+        <div class="section-head"><div><h2>My applications</h2><p>Your app listing drafts will appear here.</p></div><button class="primary compact" id="new-app-2">Create app draft</button></div>
+        <div id="app-list" class="app-list"><div class="empty">No app drafts yet. Create your first draft to get started.</div></div>
+      </section>
 
-      <section id="profile-screen" class="screen hidden">
-        <div class="avatar" id="avatar">B</div>
-        <h1 id="profile-name">Your account</h1><p class="muted" id="profile-email"></p>
-        <div class="profile-row"><span>Account</span><strong>Customer</strong></div>
-        <div class="profile-row"><span>Downloads</span><strong>Coming in a later step</strong></div>
-        <div class="profile-row"><span>Purchase history</span><strong>Coming in a later step</strong></div>
-        <button class="primary danger" id="signout" type="button">Sign out</button>
+      <section id="profile-page" class="page hidden">
+        <h2>Developer profile</h2><p class="muted">Your public developer details.</p>
+        <div class="profile-card"><div class="avatar" id="profile-avatar">D</div><div><h3 id="profile-public-name">Developer name</h3><p id="profile-public-email"></p><span id="profile-public-country"></span></div></div>
+        <button class="outline" id="edit-profile">Edit profile</button>
+        <form id="edit-form" class="edit-form hidden">
+          <label>Developer name<input id="edit-name" required maxlength="80"></label>
+          <label>Contact email<input id="edit-email" type="email" required></label>
+          <label>Country or region<input id="edit-country" required></label>
+          <label>Description<textarea id="edit-description" rows="3" maxlength="400"></textarea></label>
+          <button class="primary compact" type="submit">Save profile</button>
+        </form>
+      </section>
+
+      <section id="settings-page" class="page hidden">
+        <h2>Account settings</h2><p class="muted">Basic developer workspace settings.</p>
+        <div class="settings-row"><div><b>Developer profile</b><p>Profile details are stored as a local draft in this starter.</p></div><span class="pill">Draft</span></div>
+        <div class="settings-row"><div><b>Account security</b><p>Connect Supabase Auth for secure accounts and sessions.</p></div><span class="pill">Setup required</span></div>
+        <div class="settings-row"><div><b>Payments and payouts</b><p>Will be added in a later development step.</p></div><span class="pill">Coming later</span></div>
       </section>
       <p id="message" class="message" role="status" aria-live="polite"></p>
-      <footer>Discover · Download · Develop</footer>
-    </section>
-    <p class="fineprint">Secure account access powered by Supabase Auth when configured.</p>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="src/config.js"></script>
+      <footer>BRITUME APP STORE · Developer tools</footer>
+    </main>
+  </div>
+  <dialog id="app-dialog">
+    <form id="app-form" method="dialog">
+      <button class="close" type="button" id="close-dialog" aria-label="Close">×</button>
+      <span class="eyebrow">NEW LISTING DRAFT</span><h2>Create an app draft</h2>
+      <label>App name<input id="app-name" required maxlength="80" placeholder="Your app name"></label>
+      <label>Short description<textarea id="app-description" required maxlength="180" rows="3" placeholder="What does your app do?"></textarea></label>
+      <label>Category<select id="app-category"><option>Productivity</option><option>Education</option><option>Games</option><option>Business</option><option>Entertainment</option><option>Tools</option><option>Other</option></select></label>
+      <label>App pricing<select id="app-pricing"><option value="Free">Free</option><option value="Paid">Paid (payment setup comes later)</option></select></label>
+      <button class="primary" type="submit">Save draft</button>
+    </form>
+  </dialog>
   <script src="src/app.js"></script>
 </body>
 </html>

@@ -1,36 +1,33 @@
-# BRITUME APP STORE — Step 2 Account Starter
-
-This ZIP contains the customer account screens and a Supabase Auth integration starter.
+# BRITUME APP STORE — Step 3 Developer Centre Starter
 
 ## Included
-- Sign-in screen
-- Create-account screen with name, email, password confirmation and terms checkbox
-- Password-reset email request
-- Customer profile screen
-- Sign-out
-- Responsive styling
+- Developer profile registration form (individual or business)
+- Developer overview dashboard
+- Application draft creation, listing and deletion
+- Developer profile view and editing
+- Basic account settings page
+- Responsive desktop and mobile layout
 
-## Important status
-This is a front-end starter, not a deployed or production-ready authentication service. Real registration and login are disabled until you connect your own Supabase project. The profile's downloads and purchase history are placeholders for later roadmap steps.
+## Important limitations
+This is a front-end prototype. Developer profile and app drafts are stored in the browser's localStorage on this device only. They are not cloud accounts and are not protected by authentication. The sign-out button clears the local developer profile; it does not sign out of Supabase. Do not use this prototype to collect sensitive identity or business verification documents.
 
-## Connect Supabase
-1. Create a project at https://supabase.com/.
-2. In the Supabase dashboard, open Project Settings → API (or API Keys).
-3. Copy the Project URL and the anon/public key.
-4. Open `src/config.js` and replace the two placeholder values.
-5. In Supabase Authentication settings, enable email sign-ups and configure the site URL and redirect URLs for where you host this site.
-6. For local testing, serve this folder through a local web server rather than opening the HTML as a file. For example, with Python installed, run `python -m http.server 8000` inside the folder and visit `http://localhost:8000`.
-7. Test email confirmation and password reset using an email address you control.
+This ZIP is a separate Step 3 starter, not a merged replacement for the Step 1/Step 2 project. The developer screens can later be integrated into the shared BRITUME app and Supabase backend.
 
-## Security notes
-- Only the Supabase anon/public key belongs in browser code.
-- Never paste a service_role or secret key into `src/config.js`.
-- Configure Supabase email confirmation, redirect URLs, rate limits and any required policies before launch.
-- Add a privacy policy and terms page before accepting real users.
-- Do not collect payments or store APKs in this Step 2 starter.
+## Not included yet
+- Real developer authentication or cloud profiles
+- Identity/business verification
+- APK/AAB uploads or private file storage
+- App security scanning or moderation
+- Publishing, app signing or distribution
+- Sales, payments, commissions or payouts
+- Analytics and customer reviews
+
+These are planned for later roadmap steps.
+
+## Run locally
+Open `index.html` in a modern browser for the prototype. For best results, serve the folder using a local web server, such as `python -m http.server 8000`, then visit `http://localhost:8000`.
 
 ## Files
-- `index.html` — account screens
-- `src/styles.css` — responsive UI
-- `src/config.js` — Supabase public configuration placeholders
-- `src/app.js` — auth actions and screen switching
+- `index.html` — developer centre screens
+- `src/styles.css` — responsive styling
+- `src/app.js` — local prototype interactions and draft storage
