@@ -41,6 +41,7 @@
   <button class="button button-outline" type="button" data-nav-view="games"><span aria-hidden="true">🎮</span> Games</button>
   <button class="button button-outline" type="button" data-nav-view="apps"><span aria-hidden="true">▦</span> Apps</button>
   <button class="button button-outline" type="button" data-nav-view="saved"><span aria-hidden="true">♡</span> Saved</button>
+  <button id="ownerNavButton" class="button button-outline hidden" type="button" data-nav-view="owner">Owner Dashboard</button>
   <button class="button button-outline" type="button" data-nav-view="ads"><span aria-hidden="true">▣</span> Ads</button>
 </nav>
 
@@ -147,6 +148,12 @@
     <div class="section-heading"><div><span class="eyebrow">GROW WITH BRITUME</span><h2>BRITUME Ads<span class="blue-dot">.</span></h2>
     <p class="muted">Discover sponsored promotions and advertising opportunities.</p></div><div class="section-symbol">B</div></div>
     <div id="adsContent" class="apps-grid" aria-live="polite">Connect to load sponsored campaigns.</div>
+  </section>
+
+  <section id="ownerScreen" class="store-section hidden" data-view-panel="owner">
+    <div class="section-heading"><div><span class="eyebrow">PRIVATE PLATFORM CONTROL</span><h2>Owner Dashboard<span class="blue-dot">.</span></h2>
+    <p class="muted">Platform overview and administration tools.</p></div><div class="section-symbol">B</div></div>
+    <div id="ownerDashboardContent" class="apps-grid" aria-live="polite"><article class="app-card">Loading owner permissions…</article></div>
   </section>
 
   <section id="profileScreen" class="store-section hidden" data-view-panel="profile">

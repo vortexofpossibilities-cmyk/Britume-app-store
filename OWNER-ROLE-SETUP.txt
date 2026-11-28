@@ -1,0 +1,20 @@
+BRITUME OWNER ACCOUNT SETUP
+
+This patch adds a secure owner role and a private Owner Dashboard entry point.
+It does not create a second account and does not change the existing login.
+
+SUPABASE STEPS
+1. Open the SQL Editor in the BRITUME-APP-STORE Supabase project.
+2. Run supabase/migrations/20261128000300_britume_owner_role.sql.
+3. Open supabase/OWNER-ASSIGNMENT.sql.
+4. Replace YOUR_EXISTING_LOGIN_EMAIL with the exact email address used by your existing BRITUME login.
+5. Run that assignment SQL. Confirm the result shows only your intended account with role = owner.
+6. Deploy the updated website files.
+7. Sign out and sign back in. The Owner Dashboard navigation appears only for the account with the owner role.
+
+SECURITY NOTES
+- Do not add owner status to signup metadata or frontend configuration.
+- Do not put a Supabase service-role key in browser files.
+- The platform_roles table has no client insert/update/delete policy. Owner assignment is performed through trusted SQL.
+- Database row-level security checks the owner role for the initial admin data access.
+- Existing user authentication and developer registration flows are retained.
