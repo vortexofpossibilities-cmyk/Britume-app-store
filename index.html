@@ -1,94 +1,274 @@
-<!doctype html>
-<html lang="en">
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f4f6fb">
-  <title>BRITUME APP STORE — Developer Centre</title>
-  <link rel="stylesheet" href="src/styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1f3f8">
+  <meta name="description" content="BRITUME APP STORE. Discover apps. Explore possibilities.">
+  <title>BRITUME | APP STORE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./src/styles.css">
+  <script src="./src/config.js"></script>
 </head>
+
 <body>
-  <div class="layout">
-    <aside class="sidebar">
-      <a class="brand" href="#"><span class="mark">B</span><span><b>BRITUME</b><small>DEVELOPER CENTRE</small></span></a>
-      <nav>
-        <button class="nav active" data-page="overview">Overview</button>
-        <button class="nav" data-page="apps">My applications</button>
-        <button class="nav" data-page="profile">Developer profile</button>
-        <button class="nav" data-page="settings">Account settings</button>
-      </nav>
-      <div class="side-note">Build · Publish · Grow</div>
-    </aside>
-    <main class="main">
-      <header class="topbar"><div><span class="eyebrow">BRITUME APP STORE</span><h1>Developer Centre</h1></div><button id="signout" class="outline hidden">Sign out</button></header>
 
-      <section id="register-page" class="auth-card">
-        <div class="auth-intro"><span class="eyebrow">START BUILDING</span><h2>Become a BRITUME developer</h2><p>Create your developer profile to prepare and manage app listings.</p></div>
-        <form id="developer-form">
-          <label>Developer type<select id="developer-type" required><option value="individual">Individual</option><option value="business">Business / Organisation</option></select></label>
-          <label>Developer or organisation name<input id="developer-name" required maxlength="80" placeholder="Your public developer name"></label>
-          <label>Contact email<input id="developer-email" type="email" required placeholder="you@example.com"></label>
-          <label>Country or region<input id="developer-country" required placeholder="e.g. Botswana"></label>
-          <label>Short developer description<textarea id="developer-description" rows="3" maxlength="400" placeholder="Tell customers about your work (optional)"></textarea></label>
-          <label class="check"><input id="developer-terms" type="checkbox" required> I agree to the developer terms and app publishing policies.</label>
-          <button class="primary" type="submit">Create developer profile</button>
-        </form>
-        <p class="hint">This starter saves a local draft. Connect Supabase to enable real sign-in and cloud profiles.</p>
-      </section>
+<header class="topbar">
+  <a href="./" class="brand">
+    <span class="brand-mark">B</span>
+    <span class="brand-name">
+      BRITUME
+      <small>APP STORE</small>
+    </span>
+  </a>
 
-      <section id="dashboard-page" class="page hidden">
-        <div class="welcome"><div><span class="eyebrow">YOUR WORKSPACE</span><h2 id="welcome-name">Welcome, developer</h2><p>Manage your developer presence on BRITUME.</p></div><span class="status">Profile created</span></div>
-        <div class="stats">
-          <article class="stat"><span>Applications</span><strong id="app-count">0</strong><small>App drafts in this browser</small></article>
-          <article class="stat"><span>Published apps</span><strong>0</strong><small>Publishing comes later</small></article>
-          <article class="stat"><span>Downloads</span><strong>—</strong><small>Analytics comes later</small></article>
-        </div>
-        <div class="section-head"><div><h3>Quick actions</h3><p>Start preparing your first app listing.</p></div><button class="primary compact" id="new-app">Create app draft</button></div>
-        <div class="quick-grid">
-          <button class="quick" data-go="apps"><b>My applications</b><span>View and organise your app drafts →</span></button>
-          <button class="quick" data-go="profile"><b>Developer profile</b><span>Update your public developer details →</span></button>
-        </div>
-        <div class="notice"><b>Publishing is not enabled yet.</b><p>App uploads, security checks, review, publishing, payments and payouts will be built in later steps.</p></div>
-      </section>
-
-      <section id="apps-page" class="page hidden">
-        <div class="section-head"><div><h2>My applications</h2><p>Your app listing drafts will appear here.</p></div><button class="primary compact" id="new-app-2">Create app draft</button></div>
-        <div id="app-list" class="app-list"><div class="empty">No app drafts yet. Create your first draft to get started.</div></div>
-      </section>
-
-      <section id="profile-page" class="page hidden">
-        <h2>Developer profile</h2><p class="muted">Your public developer details.</p>
-        <div class="profile-card"><div class="avatar" id="profile-avatar">D</div><div><h3 id="profile-public-name">Developer name</h3><p id="profile-public-email"></p><span id="profile-public-country"></span></div></div>
-        <button class="outline" id="edit-profile">Edit profile</button>
-        <form id="edit-form" class="edit-form hidden">
-          <label>Developer name<input id="edit-name" required maxlength="80"></label>
-          <label>Contact email<input id="edit-email" type="email" required></label>
-          <label>Country or region<input id="edit-country" required></label>
-          <label>Description<textarea id="edit-description" rows="3" maxlength="400"></textarea></label>
-          <button class="primary compact" type="submit">Save profile</button>
-        </form>
-      </section>
-
-      <section id="settings-page" class="page hidden">
-        <h2>Account settings</h2><p class="muted">Basic developer workspace settings.</p>
-        <div class="settings-row"><div><b>Developer profile</b><p>Profile details are stored as a local draft in this starter.</p></div><span class="pill">Draft</span></div>
-        <div class="settings-row"><div><b>Account security</b><p>Connect Supabase Auth for secure accounts and sessions.</p></div><span class="pill">Setup required</span></div>
-        <div class="settings-row"><div><b>Payments and payouts</b><p>Will be added in a later development step.</p></div><span class="pill">Coming later</span></div>
-      </section>
-      <p id="message" class="message" role="status" aria-live="polite"></p>
-      <footer>BRITUME APP STORE · Developer tools</footer>
-    </main>
+  <div class="header-actions">
+    <button id="themeToggle" class="theme-button" type="button" aria-label="Change theme">☀️</button>
+    <button id="loginButton" class="button button-outline">Sign in</button>
+    <button id="signupButton" class="button button-primary">Join BRITUME</button>
+    <button id="logoutButton" class="button button-outline hidden">Sign out</button>
   </div>
-  <dialog id="app-dialog">
-    <form id="app-form" method="dialog">
-      <button class="close" type="button" id="close-dialog" aria-label="Close">×</button>
-      <span class="eyebrow">NEW LISTING DRAFT</span><h2>Create an app draft</h2>
-      <label>App name<input id="app-name" required maxlength="80" placeholder="Your app name"></label>
-      <label>Short description<textarea id="app-description" required maxlength="180" rows="3" placeholder="What does your app do?"></textarea></label>
-      <label>Category<select id="app-category"><option>Productivity</option><option>Education</option><option>Games</option><option>Business</option><option>Entertainment</option><option>Tools</option><option>Other</option></select></label>
-      <label>App pricing<select id="app-pricing"><option value="Free">Free</option><option value="Paid">Paid (payment setup comes later)</option></select></label>
-      <button class="primary" type="submit">Save draft</button>
-    </form>
-  </dialog>
-  <script src="src/app.js"></script>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="hero-content">
+      <span class="eyebrow">WELCOME TO BRITUME</span>
+
+      <h1>
+        Discover apps.<br>
+        <span>Think bigger.</span>
+      </h1>
+
+      <p class="hero-copy">
+        Your digital world starts here.
+        Discover applications, explore new ideas
+        and experience innovation with BRITUME.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#apps" class="button button-primary">
+          Explore marketplace <span>↗</span>
+        </a>
+
+        <button id="developerButton" class="button button-outline">
+          I'm a developer
+        </button>
+      </div>
+
+      <div class="hero-signature">
+        BUILT FROM A DREAM. DRIVEN BY DETERMINATION.
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="orbit orbit-three"></div>
+
+      <div class="hero-logo">
+        B
+        <span class="logo-shine"></span>
+      </div>
+
+      <div class="floating-chip chip-one">BRITUME</div>
+      <div class="floating-chip chip-two">INNOVATION</div>
+    </div>
+  </section>
+
+  <section class="welcome-strip">
+    <div>
+      <span class="strip-dot"></span>
+      YOUR WORLD OF APPLICATIONS
+    </div>
+    <div>DISCOVER · EXPLORE · CREATE</div>
+  </section>
+
+  <section id="apps" class="store-section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">THE BRITUME COLLECTION</span>
+        <h2>Explore the store<span class="blue-dot">.</span></h2>
+        <p class="muted">
+          Discover apps published by developers on BRITUME.
+        </p>
+      </div>
+
+      <div class="section-symbol">B</div>
+    </div>
+
+    <div class="search-row">
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search apps..."
+          aria-label="Search apps">
+      </div>
+
+      <select id="categoryFilter" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+    </div>
+
+    <div class="results-heading">
+      <h3>Available applications</h3>
+      <span class="live-indicator">● Marketplace</span>
+    </div>
+
+    <p id="statusMessage" class="status-message" role="status">
+      Loading published apps...
+    </p>
+
+    <div id="appsGrid" class="apps-grid"></div>
+  </section>
+
+  <section class="developer-banner">
+    <div class="developer-decoration">B</div>
+
+    <div class="developer-content">
+      <span class="eyebrow">FOR DEVELOPERS</span>
+      <h2>Build it. Publish it. Share it.</h2>
+      <p>
+        Turn your ideas into applications and introduce
+        your creations to the BRITUME community.
+      </p>
+    </div>
+
+    <button id="developerBannerButton" class="button button-light" type="button">
+      Developer Console ↗
+    </button>
+  </section>
+
+  <section class="brand-message">
+    <div class="brand-message-logo">B</div>
+    <h2>More than an app store.</h2>
+    <p>
+      A platform built for ideas, creativity,
+      developers and the future of technology.
+    </p>
+    <span>BRITUME — BUILT FROM A DREAM.</span>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">
+    <span class="footer-mark">B</span>
+    <div>
+      <strong>BRITUME APP STORE</strong>
+      <small>Built from a dream.</small>
+    </div>
+  </div>
+
+  <p>Discover apps. Explore possibilities.</p>
+
+  <span>© 2026 BRITUME</span>
+</footer>
+
+<dialog id="authDialog" class="auth-dialog">
+  <form id="authForm">
+
+    <button
+      type="button"
+      id="closeDialog"
+      class="dialog-close"
+      aria-label="Close">×</button>
+
+    <div class="auth-logo">B</div>
+
+    <span class="eyebrow">YOUR BRITUME JOURNEY</span>
+
+    <h2 id="authTitle">Welcome back.</h2>
+
+    <p id="authDescription" class="muted">
+      Sign in to your BRITUME account.
+    </p>
+
+    <label for="authEmail">Email address</label>
+    <input
+      id="authEmail"
+      type="email"
+      autocomplete="email"
+      required
+      placeholder="you@example.com">
+
+    <label for="authPassword">Password</label>
+    <input
+      id="authPassword"
+      type="password"
+      autocomplete="current-password"
+      required
+      minlength="6"
+      placeholder="Your password">
+
+    <p id="authError" class="form-message" role="alert"></p>
+
+    <button
+      id="authSubmit"
+      class="button button-primary full-width"
+      type="submit">
+      Sign in
+    </button>
+
+    <button
+      id="switchAuth"
+      class="text-button"
+      type="button">
+      Create an account instead
+    </button>
+
+  </form>
+</dialog>
+
+<script>
+  const themeToggle = document.getElementById("themeToggle");
+  const root = document.documentElement;
+
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+
+    themeToggle.textContent =
+      theme === "dark" ? "🌙" : "☀️";
+
+    document.querySelector('meta[name="theme-color"]').content =
+      theme === "dark" ? "#090b10" : "#f1f3f8";
+  }
+
+  let savedTheme = "light";
+
+  try {
+    savedTheme = localStorage.getItem("britume-theme") || "light";
+  } catch (error) {}
+
+  applyTheme(savedTheme);
+
+  themeToggle.addEventListener("click", () => {
+    const nextTheme =
+      root.dataset.theme === "dark" ? "light" : "dark";
+
+    applyTheme(nextTheme);
+
+    try {
+      localStorage.setItem("britume-theme", nextTheme);
+    } catch (error) {}
+  });
+
+  document
+    .getElementById("developerBannerButton")
+    .addEventListener("click", () => {
+      document.getElementById("developerButton").click();
+    });
+</script>
+
+<script type="module" src="./src/app.js"></script>
+
 </body>
 </html>
