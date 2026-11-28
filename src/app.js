@@ -196,7 +196,41 @@ async function handleGetApp(appId) {
   if (!requireSignIn("Please sign in before downloading an app.")) return;
   const app = allApps.find(item => item.id === appId);
   if (!app) return;
-  alert(`You selected ${app.name}.\n\nThe secure download and purchase-verification flow still needs a trusted backend and approved release URL. No file has been downloaded.`);
+  if (Number(app.price_amount || 0) > 0) {
+    alert("This app is paid. Secure checkout and payment verification have not been connected yet, so no payment or download was made.");
+    return;
+  }
+  setStatus(`Preparing download for ${app.name}…`);
+  const { data: version, error: versionError } = await supabase
+    .from("app_versions")
+    .select("id,artifact_path,version_name,version_code")
+    .eq("app_id", appId)
+    .eq("review_status", "approved")
+    .eq("is_current", true)
+    .order("version_code", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (versionError) { setStatus("Could not check the approved release."); alert(versionError.message); return; }
+  if (!version?.artifact_path) {
+    setStatus("No approved download is available yet.");
+    alert("This app does not have an approved current release yet. Please check again after the developer's release is approved.");
+    return;
+  }
+  const { data: signed, error: signedError } = await supabase.storage
+    .from("app-builds").createSignedUrl(version.artifact_path, 60);
+  if (signedError || !signed?.signedUrl) {
+    setStatus("Could not create a secure download link.");
+    alert(signedError?.message || "Secure download link unavailable."); return;
+  }
+  const { error: historyError } = await supabase.from("downloads").insert({
+    app_id: appId, version_id: version.id, user_id: currentUser.id
+  });
+  if (historyError) {
+    setStatus("Download history could not be saved.");
+    alert(`Download was not started because history could not be saved: ${historyError.message}`); return;
+  }
+  setStatus(`Starting ${app.name} ${version.version_name}…`);
+  window.location.assign(signed.signedUrl);
 }
 function ensureReviewDialog() {
   if (document.getElementById("reviewDialog")) return;
@@ -274,20 +308,30 @@ async function loadAds() {
     inlineSlot.classList.remove("hidden");
   }
 }
-function renderProfile() {
+async function renderProfile() {
   const panel = document.getElementById("profileContent");
   if (!panel) return;
   if (!currentUser) {
-    panel.innerHTML = `<h3>Your BRITUME profile</h3><p>Sign in to manage saved apps, reviews and account settings.</p><button id="profileSignIn" class="button button-primary" type="button">Sign in</button>`;
+    panel.innerHTML = `<h3>Your BRITUME profile</h3><p>Sign in to manage saved apps, downloads, notifications and account settings.</p><button id="profileSignIn" class="button button-primary" type="button">Sign in</button>`;
     document.getElementById("profileSignIn").addEventListener("click", () => openAuth("login"));
     return;
   }
   panel.innerHTML = `<h3>Welcome to BRITUME</h3><p>${escapeHTML(currentUser.email || "Signed-in user")}</p>
-    <p>Saved applications: ${savedAppIds.size}</p>
+    <p>Saved applications: ${savedAppIds.size}</p><div id="profileActivity">Loading your activity…</div>
     <button id="profileSaved" class="button button-outline" type="button">View saved apps</button>
     <button id="profileSignOut" class="button button-outline" type="button">Sign out</button>`;
   document.getElementById("profileSaved").addEventListener("click", () => navigate("saved"));
   document.getElementById("profileSignOut").addEventListener("click", () => logoutButton.click());
+  const activity = document.getElementById("profileActivity");
+  const [downloadsResult, noticesResult] = await Promise.all([
+    supabase.from("downloads").select("id,app_id,downloaded_at").eq("user_id", currentUser.id).order("downloaded_at", { ascending: false }).limit(10),
+    supabase.from("notifications").select("id,title,body,created_at,read_at").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(10)
+  ]);
+  const appNames = new Map(allApps.map(app => [app.id, app.name]));
+  const downloads = downloadsResult.data || [];
+  const notices = noticesResult.data || [];
+  activity.innerHTML = `<h4>Recent downloads</h4>${downloadsResult.error ? `<p>Download history unavailable: ${escapeHTML(downloadsResult.error.message)}</p>` : downloads.length ? `<ul>${downloads.map(row => `<li>${escapeHTML(appNames.get(row.app_id) || "Application")} — ${new Date(row.downloaded_at).toLocaleDateString()}</li>`).join("")}</ul>` : `<p>No downloads yet.</p>`}
+    <h4>Notifications</h4>${noticesResult.error ? `<p>Notifications unavailable: ${escapeHTML(noticesResult.error.message)}</p>` : notices.length ? `<ul>${notices.map(row => `<li><strong>${escapeHTML(row.title)}</strong> — ${escapeHTML(row.body)}</li>`).join("")}</ul>` : `<p>No notifications yet.</p>`}`;
 }
 function navigate(view) {
   activeView = view;
@@ -339,9 +383,154 @@ logoutButton.addEventListener("click", async () => {
   if (error) return alert(error.message);
   await updateAuthUI(); await loadApps();
 });
+function ensureDeveloperDialog() {
+  if (document.getElementById("developerUploadDialog")) return;
+  const dialog = document.createElement("dialog");
+  dialog.id = "developerUploadDialog"; dialog.className = "auth-dialog";
+  dialog.innerHTML = `<form id="developerUploadForm">
+    <button type="button" id="closeDeveloperDialog" class="dialog-close" aria-label="Close">×</button>
+    <div class="auth-logo">B</div><span class="eyebrow">BRITUME DEVELOPER CONSOLE</span>
+    <h2>Submit an application</h2><p class="muted">Create a draft listing and upload its first Android APK. New submissions require review before they appear in the public store.</p>
+    <label>Developer / studio name</label><input name="developerName" required maxlength="100" placeholder="Your developer name">
+    <label>Application name</label><input name="name" required maxlength="100" placeholder="App name">
+    <label>Short description</label><input name="shortDescription" maxlength="180" placeholder="What does your app do?">
+    <label>Full description</label><textarea name="description" rows="3" maxlength="5000" placeholder="Describe your application"></textarea>
+    <label>Category</label><input name="category" required maxlength="60" placeholder="e.g. Education, Games, Productivity">
+    <label>Android package name</label><input name="packageName" required placeholder="com.company.application">
+    <label>Version name</label><input name="versionName" required placeholder="1.0.0">
+    <label>Version code</label><input name="versionCode" type="number" min="1" step="1" required placeholder="1">
+    <label>Price amount (0 = free)</label><input name="priceAmount" type="number" min="0" step="0.01" value="0">
+    <label>Currency</label><input name="priceCurrency" maxlength="3" value="USD">
+    <label>App icon (PNG/JPG/WEBP/SVG)</label><input name="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+    <label>App banner (optional)</label><input name="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+    <label>Android APK file</label><input name="buildFile" type="file" accept=".apk,.aab,application/vnd.android.package-archive" required>
+    <label>Release notes</label><textarea name="releaseNotes" rows="2" maxlength="3000"></textarea>
+    <p id="developerUploadMessage" class="form-message" role="status"></p>
+    <button class="button button-primary full-width" type="submit">Submit draft for review</button>
+  </form>`;
+  document.body.appendChild(dialog);
+  document.getElementById("closeDeveloperDialog").addEventListener("click", () => dialog.close());
+  document.getElementById("developerUploadForm").addEventListener("submit", submitDeveloperApp);
+}
+
+function ensureDeveloperRegistrationDialog() {
+  if (document.getElementById("developerRegistrationDialog")) return;
+  const dialog = document.createElement("dialog");
+  dialog.id = "developerRegistrationDialog";
+  dialog.className = "auth-dialog";
+  dialog.innerHTML = `<form id="developerRegistrationForm">
+    <button type="button" id="closeDeveloperRegistration" class="dialog-close" aria-label="Close">×</button>
+    <div class="auth-logo">B</div><span class="eyebrow">JOIN THE BRITUME DEVELOPER COMMUNITY</span>
+    <h2>Register as a developer</h2>
+    <p class="muted">Create your developer profile before publishing applications. You can update your profile later.</p>
+    <label for="developerRegistrationName">Developer or studio name</label>
+    <input id="developerRegistrationName" name="developerName" required maxlength="100" placeholder="Your name or studio name">
+    <label for="developerRegistrationEmail">Contact email</label>
+    <input id="developerRegistrationEmail" name="contactEmail" type="email" maxlength="254" required placeholder="you@example.com">
+    <label for="developerRegistrationWebsite">Website (optional)</label>
+    <input id="developerRegistrationWebsite" name="websiteUrl" type="url" maxlength="500" placeholder="https://example.com">
+    <p id="developerRegistrationMessage" class="form-message" role="status"></p>
+    <button class="button button-primary full-width" type="submit">Create developer profile</button>
+  </form>`;
+  document.body.appendChild(dialog);
+  document.getElementById("closeDeveloperRegistration").addEventListener("click", () => dialog.close());
+  document.getElementById("developerRegistrationForm").addEventListener("submit", registerDeveloper);
+}
+
 async function openDeveloperConsole() {
-  if (!requireSignIn("Sign in first to access the Developer Console.")) return;
-  alert("Your account is signed in. The separate Developer Console workflow is not connected to this marketplace page yet.");
+  if (!requireSignIn("Sign in first to register as a developer.")) return;
+  const { data: profile, error } = await supabase
+    .from("developer_profiles")
+    .select("developer_name, contact_email, website_url, verification_status")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+  if (error) {
+    alert(`Could not check your developer profile: ${error.message}`);
+    return;
+  }
+  if (profile) {
+    openDeveloperUpload(profile);
+    return;
+  }
+  ensureDeveloperRegistrationDialog();
+  const form = document.getElementById("developerRegistrationForm");
+  form.elements.developerName.value = currentUser.user_metadata?.display_name || currentUser.user_metadata?.name || "";
+  form.elements.contactEmail.value = currentUser.email || "";
+  document.getElementById("developerRegistrationMessage").textContent = "";
+  document.getElementById("developerRegistrationDialog").showModal();
+}
+
+function openDeveloperUpload(profile) {
+  ensureDeveloperDialog();
+  const form = document.getElementById("developerUploadForm");
+  form.elements.developerName.value = profile?.developer_name || "";
+  document.getElementById("developerUploadMessage").textContent = "";
+  document.getElementById("developerUploadDialog").showModal();
+}
+
+async function registerDeveloper(event) {
+  event.preventDefault();
+  if (!currentUser) return;
+  const form = event.currentTarget;
+  const message = document.getElementById("developerRegistrationMessage");
+  const submit = form.querySelector('button[type="submit"]');
+  const values = new FormData(form);
+  const developerName = String(values.get("developerName") || "").trim();
+  const contactEmail = String(values.get("contactEmail") || "").trim();
+  const websiteUrl = String(values.get("websiteUrl") || "").trim();
+  if (!developerName || !contactEmail) {
+    message.textContent = "Enter your developer name and contact email.";
+    return;
+  }
+  submit.disabled = true;
+  submit.textContent = "Creating profile…";
+  message.textContent = "Registering your developer profile…";
+  try {
+    const { data, error } = await supabase.from("developer_profiles").insert({
+      user_id: currentUser.id,
+      developer_name: developerName,
+      contact_email: contactEmail,
+      website_url: websiteUrl || null
+    }).select("developer_name, contact_email, website_url, verification_status").single();
+    if (error) throw error;
+    document.getElementById("developerRegistrationDialog").close();
+    form.reset();
+    openDeveloperUpload(data);
+  } catch (error) {
+    message.textContent = error?.message || "Could not create your developer profile. Please try again.";
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Create developer profile";
+  }
+}
+
+async function submitDeveloperApp(event) {
+  event.preventDefault();
+  if (!currentUser) return;
+  const form = event.currentTarget;
+  const message = document.getElementById("developerUploadMessage");
+  const submit = form.querySelector('button[type="submit"]');
+  const values = new FormData(form);
+  submit.disabled = true; submit.textContent = "Uploading…"; message.textContent = "Please keep this page open while files upload.";
+  try {
+    const { createAppListing } = await import("./services/appStoreService.js");
+    const result = await createAppListing(supabase, {
+      developerName: values.get("developerName"), name: values.get("name"),
+      shortDescription: values.get("shortDescription"), description: values.get("description"),
+      category: values.get("category"), packageName: values.get("packageName"),
+      versionName: values.get("versionName"), versionCode: values.get("versionCode"),
+      priceAmount: values.get("priceAmount"), priceCurrency: values.get("priceCurrency"),
+      iconFile: values.get("iconFile")?.size ? values.get("iconFile") : null,
+      bannerFile: values.get("bannerFile")?.size ? values.get("bannerFile") : null,
+      buildFile: values.get("buildFile"), releaseNotes: values.get("releaseNotes")
+    });
+    message.textContent = `Draft “${result.app.name}” uploaded. Its release is pending review; it is not public yet.`;
+    form.reset();
+  } catch (error) {
+    message.textContent = error?.message || "Upload failed. Please try again.";
+  } finally {
+    submit.disabled = false; submit.textContent = "Submit draft for review";
+  }
 }
 developerButton.addEventListener("click", openDeveloperConsole);
 document.getElementById("developerBannerButton").addEventListener("click", openDeveloperConsole);
