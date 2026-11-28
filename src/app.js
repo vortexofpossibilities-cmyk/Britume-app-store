@@ -103,7 +103,7 @@ function applyFilters() {
   });
   if (activeView === "games") list = list.filter(app => /game|gaming|arcade|puzzle|action|casual/i.test(`${app.category || ""} ${app.name}`));
   if (activeView === "saved") list = list.filter(app => savedAppIds.has(app.id));
-  if (activeView === "home" || activeView === "apps" || activeView === "search" || activeView === "games" || activeView === "saved") {
+  if (activeView === "home" || activeView === "apps" || activeView === "search" || activeView === "universal-search" || activeView === "games" || activeView === "saved") {
     renderApps(list);
     setStatus(`${list.length} ${activeView === "saved" ? "saved" : "available"} application${list.length === 1 ? "" : "s"}`);
   }
@@ -337,14 +337,14 @@ function navigate(view) {
   activeView = view;
   document.querySelectorAll("[data-view-panel]").forEach(panel => {
     const panelView = panel.dataset.viewPanel;
-    const isAppView = ["home", "apps", "games", "saved", "search"].includes(view);
+    const isAppView = ["home", "apps", "games", "saved", "search", "universal-search"].includes(view);
     panel.classList.toggle("hidden", panelView === "apps" ? !isAppView : panelView !== view);
   });
   document.querySelectorAll("[data-nav-view]").forEach(button => {
     const active = button.dataset.navView === view;
     button.setAttribute("aria-current", active ? "page" : "false");
   });
-  if (view === "search") {
+  if (view === "search" || view === "universal-search") {
     document.getElementById("apps").scrollIntoView({ behavior: "smooth" });
     searchInput.focus();
   } else if (view === "home" || view === "apps" || view === "games" || view === "saved") {
