@@ -35,6 +35,16 @@
   </div>
 </header>
 
+<nav class="marketplace-nav" aria-label="Marketplace navigation">
+  <button class="button button-outline" type="button" data-nav-view="games"><span aria-hidden="true">🎮</span> Games</button>
+  <button class="button button-outline" type="button" data-nav-view="apps"><span aria-hidden="true">▦</span> Apps</button>
+  <button class="button button-outline" type="button" data-nav-view="search"><span aria-hidden="true">⌕</span> Search</button>
+  <button class="button button-outline" type="button" data-nav-view="saved"><span aria-hidden="true">♡</span> Saved</button>
+  <button class="button button-outline" type="button" data-nav-view="ads"><span aria-hidden="true">▣</span> Ads</button>
+  <button class="button button-outline" type="button" data-nav-view="profile"><span aria-hidden="true">♙</span> Profile</button>
+</nav>
+
+
 <main>
 
   <section class="hero">
@@ -90,7 +100,7 @@
     <div>DISCOVER · EXPLORE · CREATE</div>
   </section>
 
-  <section id="apps" class="store-section">
+  <section id="apps" class="store-section" data-view-panel="apps">
     <div class="section-heading">
       <div>
         <span class="eyebrow">THE BRITUME COLLECTION</span>
@@ -102,6 +112,8 @@
 
       <div class="section-symbol">B</div>
     </div>
+
+    <div id="inlineAdSlot" class="app-card hidden" aria-label="Sponsored marketplace promotion"></div>
 
     <div class="search-row">
       <div class="search-box">
@@ -128,6 +140,19 @@
     </p>
 
     <div id="appsGrid" class="apps-grid"></div>
+  </section>
+
+
+  <section id="adsScreen" class="store-section hidden" data-view-panel="ads">
+    <div class="section-heading"><div><span class="eyebrow">GROW WITH BRITUME</span><h2>BRITUME Ads<span class="blue-dot">.</span></h2>
+    <p class="muted">Discover sponsored promotions and advertising opportunities.</p></div><div class="section-symbol">B</div></div>
+    <div id="adsContent" class="apps-grid" aria-live="polite">Connect to load sponsored campaigns.</div>
+  </section>
+
+  <section id="profileScreen" class="store-section hidden" data-view-panel="profile">
+    <div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>Profile<span class="blue-dot">.</span></h2>
+    <p class="muted">Manage your BRITUME account and saved applications.</p></div><div class="section-symbol">B</div></div>
+    <div id="profileContent" class="app-card"></div>
   </section>
 
   <section class="developer-banner">
@@ -261,11 +286,6 @@
     } catch (error) {}
   });
 
-  document
-    .getElementById("developerBannerButton")
-    .addEventListener("click", () => {
-      document.getElementById("developerButton").click();
-    });
 </script>
 
 <script type="module" src="./src/app.js"></script>
