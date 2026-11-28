@@ -23,6 +23,7 @@ const switchAuth = document.getElementById("switchAuth");
 let supabase;
 let allApps = [];
 let currentUser = null;
+let isPlatformOwner = false;
 let authMode = "login";
 let savedAppIds = new Set();
 let reviewsByApp = new Map();
@@ -171,6 +172,18 @@ async function updateAuthUI() {
   loginButton.classList.toggle("hidden", Boolean(currentUser));
   signupButton.classList.toggle("hidden", Boolean(currentUser));
   logoutButton.classList.toggle("hidden", !currentUser);
+  isPlatformOwner = false;
+  if (currentUser) {
+    const { data: roleRow, error: roleError } = await supabase
+      .from("platform_roles").select("role").eq("user_id", currentUser.id).maybeSingle();
+    if (roleError && !/does not exist|schema cache/i.test(roleError.message || "")) {
+      console.warn("Owner role could not be checked:", roleError.message);
+    }
+    isPlatformOwner = roleRow?.role === "owner";
+  }
+  const ownerNavButton = document.getElementById("ownerNavButton");
+  if (ownerNavButton) ownerNavButton.classList.toggle("hidden", !isPlatformOwner);
+  if (!isPlatformOwner && activeView === "owner") navigate("home");
   await loadSavedApps();
   if (activeView === "saved") applyFilters();
   renderProfile();
@@ -333,6 +346,32 @@ async function renderProfile() {
   activity.innerHTML = `<h4>Recent downloads</h4>${downloadsResult.error ? `<p>Download history unavailable: ${escapeHTML(downloadsResult.error.message)}</p>` : downloads.length ? `<ul>${downloads.map(row => `<li>${escapeHTML(appNames.get(row.app_id) || "Application")} — ${new Date(row.downloaded_at).toLocaleDateString()}</li>`).join("")}</ul>` : `<p>No downloads yet.</p>`}
     <h4>Notifications</h4>${noticesResult.error ? `<p>Notifications unavailable: ${escapeHTML(noticesResult.error.message)}</p>` : notices.length ? `<ul>${notices.map(row => `<li><strong>${escapeHTML(row.title)}</strong> — ${escapeHTML(row.body)}</li>`).join("")}</ul>` : `<p>No notifications yet.</p>`}`;
 }
+async function renderOwnerDashboard() {
+  const panel = document.getElementById("ownerDashboardContent");
+  if (!panel) return;
+  if (!currentUser || !isPlatformOwner) {
+    panel.innerHTML = `<article class="app-card"><h3>Access restricted</h3><p>This account does not have platform owner permissions.</p></article>`;
+    return;
+  }
+  panel.innerHTML = `<article class="app-card"><h3>Platform overview</h3><p>Loading marketplace statistics…</p></article>`;
+  const [users, developers, apps, reports, purchases, latestApps] = await Promise.all([
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
+    supabase.from("developer_profiles").select("user_id", { count: "exact", head: true }),
+    supabase.from("apps").select("id", { count: "exact", head: true }),
+    supabase.from("reports").select("id", { count: "exact", head: true }),
+    supabase.from("purchases").select("id", { count: "exact", head: true }),
+    supabase.from("apps").select("id,name,status,created_at").order("created_at", { ascending: false }).limit(8)
+  ]);
+  const failures = [users, developers, apps, reports, purchases, latestApps].filter(result => result.error);
+  const stat = (label, result) => `<article class="app-card"><span class="category-label">${label}</span><h2>${result.error ? "—" : Number(result.count || 0).toLocaleString()}</h2></article>`;
+  const recent = latestApps.error ? `<p>Recent applications unavailable: ${escapeHTML(latestApps.error.message)}</p>` : (latestApps.data || []).length
+    ? `<ul>${latestApps.data.map(app => `<li><strong>${escapeHTML(app.name)}</strong> — ${escapeHTML(app.status || "unknown")}</li>`).join("")}</ul>`
+    : `<p>No applications have been submitted yet.</p>`;
+  panel.innerHTML = `${stat("Registered users", users)}${stat("Developers", developers)}${stat("Applications", apps)}${stat("Reports", reports)}${stat("Purchases", purchases)}
+    <article class="app-card"><h3>Recent applications</h3>${recent}</article>
+    <article class="app-card"><h3>Administration access</h3><p>Your account is verified as the platform owner. Further controls for app moderation, reports, users, developers, billing and platform settings can be added in separate secure steps.</p>${failures.length ? `<p class="form-message">Some dashboard data could not load. Check that the Owner role migration has been applied.</p>` : ""}</article>`;
+}
+
 function navigate(view) {
   activeView = view;
   document.querySelectorAll("[data-view-panel]").forEach(panel => {
@@ -354,6 +393,9 @@ function navigate(view) {
     document.getElementById("adsScreen").scrollIntoView({ behavior: "smooth" }); loadAds();
   } else if (view === "profile") {
     renderProfile(); document.getElementById("profileScreen").scrollIntoView({ behavior: "smooth" });
+  } else if (view === "owner") {
+    if (!isPlatformOwner) { navigate("home"); return; }
+    renderOwnerDashboard(); document.getElementById("ownerScreen").scrollIntoView({ behavior: "smooth" });
   }
 }
 document.querySelectorAll("[data-nav-view]").forEach(button =>
