@@ -5,4 +5,4 @@ window.BRITUME_SUPABASE_URL =
   "https://msorkakhtpxhthapnies.supabase.co";
 
 window.BRITUME_SUPABASE_ANON_KEY =
-  sb_publishable_vuic-pkq1N6OSD_x9_8MpA_9m0rleZ2
+  "sb_publishable_vuic-pkq1N6OSD_x9_8MpA_9m0rleZ2";
