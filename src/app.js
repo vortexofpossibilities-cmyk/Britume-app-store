@@ -32,6 +32,8 @@ function renderApps(apps){
 function applyFilters(){
   const term=searchInput.value.trim().toLowerCase();
   let list=allApps.filter(a=>(!term||[a.name,a.short_description,a.description,a.category].join(" ").toLowerCase().includes(term)));
+  const preferred=prefGet("interests","").split(",").filter(Boolean);
+  if(preferred.length)list=list.filter(a=>preferred.some(c=>String(a.category||"").toLowerCase()===c.toLowerCase()));
   if(activeView==="games")list=list.filter(a=>/game|gaming|arcade|puzzle|action|casual/i.test(`${a.category||""} ${a.name}`));
   if(activeView==="saved")list=list.filter(a=>savedAppIds.has(a.id));
   renderApps(list);const count=$("appsCount");if(count)count.textContent=String(list.length);const title=$("appsBoardTitle");if(title)title.textContent=activeView==="games"?"Games":activeView==="saved"?"Saved apps":"Apps";setStatus(`${list.length} ${activeView==="saved"?"saved":"available"} ${activeView==="games"?"games":"apps"}`);
@@ -58,6 +60,7 @@ function openAuth(mode){authMode=mode;authError.textContent="";const signup=mode
 async function updateAuthUI(){
   const {data}=await supabase.auth.getUser();currentUser=data?.user||null;
   loginButton.classList.toggle("hidden",!!currentUser);signupButton.classList.toggle("hidden",!!currentUser);logoutButton.classList.toggle("hidden",!currentUser);
+  const accountEmail=$("settingsAccountEmail"),settingsSignIn=$("settingsSignIn");if(accountEmail)accountEmail.textContent=currentUser?.email||"Not signed in";if(settingsSignIn)settingsSignIn.classList.toggle("hidden",!!currentUser);
   isPlatformOwner=false;
   if(currentUser){const {data:role,error}=await supabase.from("platform_roles").select("role").eq("user_id",currentUser.id).maybeSingle();if(error)console.warn("Owner role check:",error.message);isPlatformOwner=role?.role==="owner";}
   const ownerNav=$("ownerNavButton");ownerNav.classList.toggle("hidden",!isPlatformOwner);
@@ -75,6 +78,8 @@ async function handleGetApp(id){
   if(!requireSignIn("Sign in before downloading an app."))return;
   const app=allApps.find(a=>a.id===id);if(!app)return;
   if(Number(app.price_amount||0)>0)return alert("Secure checkout is not connected yet. No payment or download was made.");
+  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(prefGet("network","any")==="wifi"&&connection?.type&&connection.type!=="wifi"&&!confirm("Your device does not appear to be on Wi-Fi. Continue downloading?"))return;
   setStatus(`Preparing download for ${app.name}…`);
   const {data:v,error}=await supabase.from("app_versions").select("id,artifact_path,version_name,version_code").eq("app_id",id).eq("review_status","approved").eq("is_current",true).order("version_code",{ascending:false}).limit(1).maybeSingle();
   if(error||!v?.artifact_path){setStatus("No approved download is available yet.");return alert(error?.message||"No approved current release is available.");}
@@ -128,6 +133,7 @@ function navigate(view){
   else if(["home","apps","games","saved"].includes(view)){$("apps").scrollIntoView({behavior:"smooth"});applyFilters();}
   else if(view==="ads"){$("adsScreen").scrollIntoView({behavior:"smooth"});loadAds();}
   else if(view==="profile"){$("profileScreen").scrollIntoView({behavior:"smooth"});renderProfile();}
+  else if(view==="settings"){$("settingsScreen").scrollIntoView({behavior:"smooth"});loadSettingsPreferences();}
   else if(view==="owner"){if(!isPlatformOwner)return navigate("home");$("ownerScreen").scrollIntoView({behavior:"smooth"});renderOwnerDashboard();}
 }
 document.querySelectorAll("[data-nav-view]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.navView)));
@@ -143,7 +149,7 @@ authForm.addEventListener("submit",async e=>{
   authDialog.close();authForm.reset();await updateAuthUI();await loadApps();
 });
 switchAuth.onclick=()=>openAuth(authMode==="login"?"signup":"login");loginButton.onclick=()=>openAuth("login");signupButton.onclick=()=>openAuth("signup");$("closeDialog").onclick=()=>authDialog.close();
-logoutButton.onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)return alert(error.message);await updateAuthUI();await loadApps();};
+logoutButton.onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)return alert(error.message);await updateAuthUI();await loadApps();navigate("apps");};
 function openDeveloperDialog(profile=null){
   const d=$("developerDialog"),f=$("developerForm");
   if(profile){f.elements.developerName.value=profile.developer_name||"";f.elements.contactEmail.value=profile.contact_email||currentUser.email||"";f.elements.websiteUrl.value=profile.website_url||"";}
@@ -179,6 +185,27 @@ $("developerForm").addEventListener("submit",async e=>{
   }catch(error){message.textContent=error.message||"Could not submit the app.";}
   finally{button.disabled=false;button.textContent="Save details and submit app";}
 });
+function prefGet(key,fallback=""){try{return localStorage.getItem("britume-setting-"+key)??fallback;}catch(e){return fallback;}}
+function prefSet(key,value){try{localStorage.setItem("britume-setting-"+key,String(value));}catch(e){}}
+function loadSettingsPreferences(){
+  const theme=$("settingsTheme");if(theme){let t="light";try{t=localStorage.getItem("britume-theme")||"light";}catch(e){}theme.value=t;}
+  ["locationPreference","archivePreference","optimisePreference","communityPreference"].forEach(id=>{const el=$(id);if(el)el.checked=prefGet(id,"false")==="true";});
+  const net=$("networkPreference");if(net)net.value=prefGet("network","any");const gamer=$("gamerTag");if(gamer)gamer.value=prefGet("gamerTag","");
+  const interests=prefGet("interests","").split(",").filter(Boolean);document.querySelectorAll("#interestsPanel input").forEach(x=>x.checked=interests.includes(x.value));
+  const n=$("notificationsStatus");if(n)n.textContent=prefGet("notifications","true")==="true"?"On":"Off";
+  const ls=$("locationStatus");if(ls&&prefGet("locationPreference")==="true")ls.textContent="Location permission was enabled on this device";
+}
+["locationPreference","archivePreference","optimisePreference","communityPreference"].forEach(id=>{const el=$(id);if(el)el.addEventListener("change",async()=>{
+  if(id==="locationPreference"&&el.checked){if(!navigator.geolocation){el.checked=false;return alert("Location is not supported by this browser.");}navigator.geolocation.getCurrentPosition(()=>{prefSet(id,true);$("locationStatus").textContent="Permission granted. BRITUME does not store your coordinates.";},err=>{el.checked=false;alert(err.code===1?"Location permission was denied.":"Could not access device location.");},{timeout:10000});return;}
+  prefSet(id,el.checked);
+});});
+$("settingsTheme").addEventListener("change",e=>{try{localStorage.setItem("britume-theme",e.target.value);}catch(err){}window.BRITUME_APPLY_THEME(e.target.value);});
+$("networkPreference").addEventListener("change",e=>prefSet("network",e.target.value));
+$("gamerTag").addEventListener("change",e=>prefSet("gamerTag",e.target.value.trim()));
+$("saveInterests").addEventListener("click",()=>{const values=[...document.querySelectorAll("#interestsPanel input:checked")].map(x=>x.value);prefSet("interests",values.join(","));alert("Your interests have been saved on this device.");});
+document.querySelectorAll("[data-settings-action]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.settingsAction;if(a==="account")navigate("profile");else if(a==="notifications"){const next=prefGet("notifications","true")!=="true";prefSet("notifications",next);$("notificationsStatus").textContent=next?"On":"Off";}else if(a==="interests")$("interestsPanel").classList.toggle("hidden");else if(a==="network")$("networkPreference").focus();else if(a==="family")alert("Age and family controls are not available yet. BRITUME does not currently provide parental-control profiles.");else if(a==="feedback")window.location.href="mailto:heavenlyaltarministry@gmail.com?subject=BRITUME%20APP%20STORE%20Feedback");}));
+$("settingsSignIn").onclick=()=>openAuth("login");
+
 if(!supabaseUrl||!supabaseKey){setStatus("Supabase configuration is missing. Check src/config.js.");$("adsContent").textContent="Connect Supabase to load advertising campaigns.";}
 else{
   supabase=createClient(supabaseUrl,supabaseKey);
