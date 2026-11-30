@@ -1,0 +1,12 @@
+BRITUME SETTINGS UPDATE
+
+Replace these three files in your GitHub repository with the matching files from this ZIP:
+1. index.html
+2. src/app.js
+3. src/styles.css
+
+No other files need to be changed. Keep src/config.js and all Supabase files unchanged.
+
+The header now has one Settings icon instead of the separate profile and theme controls and top-level sign-out button. Account, theme and sign-out controls are inside Settings. Settings preferences are saved in this browser. Device location asks for browser permission; BRITUME does not store the coordinates. Category interests filter the Discover app list. Prefer Wi-Fi can warn before a download when the browser exposes connection type.
+
+Some Play Store-only features (Android app auto-archiving, system install optimisation, parental controls, and push notification delivery) cannot be controlled by a website. Their preference placeholders are clearly described as future BRITUME features; they do not change Android system settings.

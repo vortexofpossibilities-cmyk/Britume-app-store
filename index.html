@@ -17,11 +17,9 @@
 <header class="topbar">
   <a href="./" class="brand"><span class="brand-mark">B</span><span class="brand-name">BRITUME<small>APP STORE</small></span></a>
   <div class="header-actions">
-    <button class="button button-outline" type="button" data-nav-view="profile" aria-label="Profile" title="Profile">♙</button>
-    <button id="themeToggle" class="theme-button" type="button" aria-label="Change theme">☀️</button>
+    <button class="button button-outline settings-launch" type="button" data-nav-view="settings" aria-label="Settings" title="Settings">⚙</button>
     <button id="loginButton" class="button button-outline">Sign in</button>
     <button id="signupButton" class="button button-primary">Join BRITUME</button>
-    <button id="logoutButton" class="button button-outline hidden">Sign out</button>
   </div>
 </header>
 <nav class="marketplace-nav" aria-label="Marketplace navigation">
@@ -50,7 +48,14 @@
   </section>
   <section id="adsScreen" class="store-section hidden" data-view-panel="ads"><div class="section-heading"><div><span class="eyebrow">GROW WITH BRITUME</span><h2>BRITUME Ads<span class="blue-dot">.</span></h2><p class="muted">Discover sponsored promotions and advertising opportunities.</p></div><div class="section-symbol">B</div></div><div id="adsContent" class="apps-grid" aria-live="polite">Connect to load sponsored campaigns.</div></section>
   <section id="ownerScreen" class="store-section hidden" data-view-panel="owner"><div id="ownerDashboardContent" aria-live="polite"></div></section>
-  <section id="profileScreen" class="store-section hidden" data-view-panel="profile"><div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>Profile<span class="blue-dot">.</span></h2><p class="muted">Manage your BRITUME account and saved applications.</p></div><div class="section-symbol">B</div></div><div id="profileContent" class="app-card"></div></section>
+  <section id="profileScreen" class="store-section hidden" data-view-panel="profile"><div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>Profile<span class="blue-dot">.</span></h2><p class="muted">Your account and saved applications.</p></div><div class="section-symbol">B</div></div><div id="profileContent" class="app-card"></div></section>
+  <section id="settingsScreen" class="store-section settings-screen hidden" data-view-panel="settings">
+    <div class="settings-title"><div><span class="eyebrow">BRITUME</span><h2>Settings<span class="blue-dot">.</span></h2></div><button class="button button-outline" type="button" data-nav-view="apps">Done</button></div>
+    <section class="settings-group"><h3>General</h3><button class="settings-row" type="button" data-settings-action="account"><span><strong>Account preferences</strong><small>Account details and saved apps</small></span><b>›</b></button><button class="settings-row" type="button" data-settings-action="notifications"><span><strong>Notifications</strong><small>Manage your notification preference</small></span><b id="notificationsStatus">On</b></button><div class="settings-row"><span><strong>Theme</strong><small>Choose your BRITUME appearance</small></span><select id="settingsTheme" aria-label="Theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></div></section>
+    <section class="settings-group"><h3>Account and device preferences</h3><label class="settings-row settings-toggle"><span><strong>Use device location</strong><small id="locationStatus">Allow location access for future local recommendations</small></span><input id="locationPreference" type="checkbox"><i></i></label><label class="settings-row settings-toggle"><span><strong>Automatically archive apps</strong><small>Keep this preference for future app-library archiving</small></span><input id="archivePreference" type="checkbox"><i></i></label><label class="settings-row settings-toggle"><span><strong>App install optimisation</strong><small>Allow BRITUME to remember your download preferences</small></span><input id="optimisePreference" type="checkbox"><i></i></label><button class="settings-row" type="button" data-settings-action="interests"><span><strong>Interests</strong><small>Choose the app categories you want to discover</small></span><b>›</b></button><div id="interestsPanel" class="interests-panel hidden"><label><input type="checkbox" value="Games"> Games</label><label><input type="checkbox" value="Education"> Education</label><label><input type="checkbox" value="Tools"> Tools</label><label><input type="checkbox" value="Productivity"> Productivity</label><label><input type="checkbox" value="Entertainment"> Entertainment</label><button id="saveInterests" class="button button-primary" type="button">Save interests</button></div><button class="settings-row" type="button" data-settings-action="network"><span><strong>Network preferences</strong><small>Download data preference</small></span><select id="networkPreference" aria-label="Network preference"><option value="any">Any connection</option><option value="wifi">Prefer Wi-Fi</option></select></button><button class="settings-row" type="button" data-settings-action="family"><span><strong>Age and family preferences</strong><small>Manage your content preference</small></span><b>›</b></button></section>
+    <section class="settings-group"><h3>Gaming and community</h3><div class="settings-row"><span><strong>BRITUME Games profile</strong><small>Set your player name</small></span><input id="gamerTag" class="settings-inline-input" maxlength="24" placeholder="Player name"></div><label class="settings-row settings-toggle"><span><strong>Community posts</strong><small>Show community features when available</small></span><input id="communityPreference" type="checkbox"><i></i></label><button class="settings-row" type="button" data-settings-action="feedback"><span><strong>BRITUME feedback</strong><small>Send feedback to the BRITUME team</small></span><b>›</b></button></section>
+    <section class="settings-group settings-account"><h3>Signed-in account</h3><p id="settingsAccountEmail" class="muted">Not signed in</p><button id="settingsSignIn" class="button button-primary" type="button">Sign in</button><button id="logoutButton" class="button button-outline hidden" type="button">Sign out</button></section>
+  </section>
   
   
 </main>
@@ -85,10 +90,9 @@
 </dialog>
 <dialog id="authDialog" class="auth-dialog"><form id="authForm"><button type="button" id="closeDialog" class="dialog-close" aria-label="Close">×</button><div class="auth-logo">B</div><span class="eyebrow">YOUR BRITUME JOURNEY</span><h2 id="authTitle">Welcome back.</h2><p id="authDescription" class="muted">Sign in to your BRITUME account.</p><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Your password"><p id="authError" class="form-message" role="alert"></p><button id="authSubmit" class="button button-primary full-width" type="submit">Sign in</button><button id="switchAuth" class="text-button" type="button">Create an account instead</button></form></dialog>
 <script>
-const themeToggle=document.getElementById("themeToggle"),root=document.documentElement;
-function applyTheme(theme){root.dataset.theme=theme;themeToggle.textContent=theme==="dark"?"🌙":"☀️";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#090b10":"#f1f3f8";}
-let savedTheme="light";try{savedTheme=localStorage.getItem("britume-theme")||"light";}catch(e){}applyTheme(savedTheme);
-themeToggle.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem("britume-theme",next);}catch(e){}});
+const root=document.documentElement;
+function applyTheme(theme){if(theme==="system")theme=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";root.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#090b10":"#f1f3f8";}
+let savedTheme="light";try{savedTheme=localStorage.getItem("britume-theme")||"light";}catch(e){}applyTheme(savedTheme);window.BRITUME_APPLY_THEME=applyTheme;
 </script>
 <script type="module" src="./src/app.js"></script>
 </body></html>
