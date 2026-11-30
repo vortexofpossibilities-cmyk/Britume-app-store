@@ -1,56 +1,18 @@
-# BRITUME OWNER CONTROL CENTER — integration package
+# BRITUME Owner Control Center — integrated files
 
-This package adds the separate dark Owner Control Center to the existing BRITUME APP STORE. It does not replace the marketplace theme or Supabase configuration.
-
-## Files
+This package contains five files:
+- `index.html`
+- `src/app.js`
 - `src/owner-control-center.js`
 - `src/owner-control-center.css`
+- `INTEGRATION.md`
 
-## Integrate into the current repository
+## Install
+Replace the matching files in your repository with these files, preserving your existing `src/styles.css` and `src/config.js`. Do not upload any Supabase secret/service-role key to the browser.
 
-1. Back up the repository first.
-2. Copy both files into the existing `src/` directory.
-3. In `index.html`, add this inside `<head>` after the existing `styles.css` link:
+The Owner Dashboard checks `platform_roles.role` for the signed-in user's `user_id` and only mounts for the `owner` role.
 
-   `<link rel="stylesheet" href="./src/owner-control-center.css">`
+## Important compatibility note
+This replacement keeps the public app browsing, auth, saved apps, reviews, ads, downloads and profile flows represented in the supplied code. The developer registration/upload workflow from the supplied `app.js` is not reproduced in this package; the developer button reports that the workflow is not included. Do not replace your live app until you are comfortable with that limitation or provide the developer service workflow for integration.
 
-4. Replace the existing `ownerScreen` section with:
-
-   ```html
-   <section id="ownerScreen" class="store-section hidden" data-view-panel="owner">
-     <div id="ownerDashboardContent" aria-live="polite"></div>
-   </section>
-   ```
-
-5. In `src/app.js`, add this import at the top:
-
-   ```js
-   import { mountOwnerControlCenter } from "./owner-control-center.js";
-   ```
-
-6. Replace the existing `renderOwnerDashboard()` function with:
-
-   ```js
-   async function renderOwnerDashboard() {
-     const panel = document.getElementById("ownerDashboardContent");
-     if (!panel || !currentUser || !isPlatformOwner) return;
-     await mountOwnerControlCenter({ supabase, user: currentUser, container: panel });
-   }
-   ```
-
-7. Commit and push. GitHub Pages should run the existing deployment workflow.
-
-## What is connected now
-- Owner role is checked against `platform_roles` before the control center renders.
-- Overview metrics query `profiles`, `developer_profiles`, `apps`, `reports`, and `purchases`.
-- Registration and app-submission charts use returned `created_at` records from Supabase.
-- User, developer, application, advertisement, notification and owner-role tables are read-only views.
-- Missing tables or denied queries display an error instead of fabricated figures.
-
-## Deliberate limitations in this first build
-- Finance shows purchase counts only. It does not invent revenue totals because the exact purchase amount/currency/payment schema must be confirmed.
-- Storage shows the existing bucket names, but does not invent usage totals. Accurate usage and billing need a trusted backend inventory.
-- No destructive actions, role changes, approvals, payouts, or settings mutations are exposed yet. Those need dedicated server-side authorization and audit logging.
-- The browser must never contain a Supabase service-role or secret key.
-
-The GitHub connector did not grant repository write permission during this session, so these files are supplied for manual integration rather than claiming they were committed or deployed.
+Some owner sections are read-only. Tables/columns not present in your Supabase schema will show a Supabase error rather than fabricated data.

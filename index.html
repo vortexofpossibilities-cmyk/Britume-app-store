@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -7,26 +6,16 @@
   <meta name="theme-color" content="#f1f3f8">
   <meta name="description" content="BRITUME APP STORE. Discover apps. Explore possibilities.">
   <title>BRITUME | APP STORE</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/owner-control-center.css">
   <script src="./src/config.js"></script>
 </head>
-
 <body>
-
 <header class="topbar">
-  <a href="./" class="brand">
-    <span class="brand-mark">B</span>
-    <span class="brand-name">
-      BRITUME
-      <small>APP STORE</small>
-    </span>
-  </a>
-
+  <a href="./" class="brand"><span class="brand-mark">B</span><span class="brand-name">BRITUME<small>APP STORE</small></span></a>
   <div class="header-actions">
     <button class="button button-outline" type="button" data-nav-view="universal-search" aria-label="Universal Search" title="Universal Search">⌕</button>
     <button class="button button-outline" type="button" data-nav-view="profile" aria-label="Profile" title="Profile">♙</button>
@@ -36,266 +25,48 @@
     <button id="logoutButton" class="button button-outline hidden">Sign out</button>
   </div>
 </header>
-
 <nav class="marketplace-nav" aria-label="Marketplace navigation">
-  <button class="button button-outline" type="button" data-nav-view="games"><span aria-hidden="true">🎮</span> Games</button>
-  <button class="button button-outline" type="button" data-nav-view="apps"><span aria-hidden="true">▦</span> Apps</button>
-  <button class="button button-outline" type="button" data-nav-view="saved"><span aria-hidden="true">♡</span> Saved</button>
+  <button class="button button-outline" type="button" data-nav-view="games">🎮 Games</button>
+  <button class="button button-outline" type="button" data-nav-view="apps">▦ Apps</button>
+  <button class="button button-outline" type="button" data-nav-view="saved">♡ Saved</button>
   <button id="ownerNavButton" class="button button-outline hidden" type="button" data-nav-view="owner">Owner Dashboard</button>
-  <button class="button button-outline" type="button" data-nav-view="ads"><span aria-hidden="true">▣</span> Ads</button>
+  <button class="button button-outline" type="button" data-nav-view="ads">▣ Ads</button>
 </nav>
-
-
 <main>
-
   <section class="hero">
     <div class="hero-content">
       <span class="eyebrow">WELCOME TO BRITUME</span>
-
-      <h1>
-        Discover apps.<br>
-        <span>Think bigger.</span>
-      </h1>
-
-      <p class="hero-copy">
-        Your digital world starts here.
-        Discover applications, explore new ideas
-        and experience innovation with BRITUME.
-      </p>
-
+      <h1>Discover apps.<br><span>Think bigger.</span></h1>
+      <p class="hero-copy">Your digital world starts here. Discover applications, explore new ideas and experience innovation with BRITUME.</p>
       <div class="hero-actions">
-        <a href="#apps" class="button button-primary">
-          Explore marketplace <span>↗</span>
-        </a>
-
-        <button id="developerButton" class="button button-outline">
-          I'm a developer
-        </button>
+        <a href="#apps" class="button button-primary">Explore marketplace <span>↗</span></a>
+        <button id="developerButton" class="button button-outline">I'm a developer</button>
       </div>
-
-      <div class="hero-signature">
-        BUILT FROM A DREAM. DRIVEN BY DETERMINATION.
-      </div>
+      <div class="hero-signature">BUILT FROM A DREAM. DRIVEN BY DETERMINATION.</div>
     </div>
-
-    <div class="hero-art" aria-hidden="true">
-      <div class="orbit orbit-one"></div>
-      <div class="orbit orbit-two"></div>
-      <div class="orbit orbit-three"></div>
-
-      <div class="hero-logo">
-        B
-        <span class="logo-shine"></span>
-      </div>
-
-      <div class="floating-chip chip-one">BRITUME</div>
-      <div class="floating-chip chip-two">INNOVATION</div>
-    </div>
+    <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="hero-logo">B<span class="logo-shine"></span></div><div class="floating-chip chip-one">BRITUME</div><div class="floating-chip chip-two">INNOVATION</div></div>
   </section>
-
-  <section class="welcome-strip">
-    <div>
-      <span class="strip-dot"></span>
-      YOUR WORLD OF APPLICATIONS
-    </div>
-    <div>DISCOVER · EXPLORE · CREATE</div>
-  </section>
-
+  <section class="welcome-strip"><div><span class="strip-dot"></span> YOUR WORLD OF APPLICATIONS</div><div>DISCOVER · EXPLORE · CREATE</div></section>
   <section id="apps" class="store-section" data-view-panel="apps">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">THE BRITUME COLLECTION</span>
-        <h2>Explore the store<span class="blue-dot">.</span></h2>
-        <p class="muted">
-          Discover apps published by developers on BRITUME.
-        </p>
-      </div>
-
-      <div class="section-symbol">B</div>
-    </div>
-
+    <div class="section-heading"><div><span class="eyebrow">THE BRITUME COLLECTION</span><h2>Explore the store<span class="blue-dot">.</span></h2><p class="muted">Discover apps published by developers on BRITUME.</p></div><div class="section-symbol">B</div></div>
     <div id="inlineAdSlot" class="app-card hidden" aria-label="Sponsored marketplace promotion"></div>
-
-    <div class="search-row">
-      <div class="search-box">
-        <span>⌕</span>
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="Search apps..."
-          aria-label="Search apps">
-      </div>
-
-      <select id="categoryFilter" aria-label="Filter by category">
-        <option value="">All categories</option>
-      </select>
-    </div>
-
-    <div class="results-heading">
-      <h3>Available applications</h3>
-      <span class="live-indicator">● Marketplace</span>
-    </div>
-
-    <p id="statusMessage" class="status-message" role="status">
-      Loading published apps...
-    </p>
-
-    <div id="appsGrid" class="apps-grid"></div>
+    <div class="search-row"><div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search apps..." aria-label="Search apps"></div><select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select></div>
+    <div class="results-heading"><h3>Available applications</h3><span class="live-indicator">● Marketplace</span></div>
+    <p id="statusMessage" class="status-message" role="status">Loading published apps...</p><div id="appsGrid" class="apps-grid"></div>
   </section>
-
-
-  <section id="adsScreen" class="store-section hidden" data-view-panel="ads">
-    <div class="section-heading"><div><span class="eyebrow">GROW WITH BRITUME</span><h2>BRITUME Ads<span class="blue-dot">.</span></h2>
-    <p class="muted">Discover sponsored promotions and advertising opportunities.</p></div><div class="section-symbol">B</div></div>
-    <div id="adsContent" class="apps-grid" aria-live="polite">Connect to load sponsored campaigns.</div>
-  </section>
-
-  <section id="ownerScreen" class="store-section hidden" data-view-panel="owner">
-    <div class="section-heading"><div><span class="eyebrow">PRIVATE PLATFORM CONTROL</span><h2>Owner Dashboard<span class="blue-dot">.</span></h2>
-    <p class="muted">Platform overview and administration tools.</p></div><div class="section-symbol">B</div></div>
-    <div id="ownerDashboardContent" class="apps-grid" aria-live="polite"><article class="app-card">Loading owner permissions…</article></div>
-  </section>
-
-  <section id="profileScreen" class="store-section hidden" data-view-panel="profile">
-    <div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>Profile<span class="blue-dot">.</span></h2>
-    <p class="muted">Manage your BRITUME account and saved applications.</p></div><div class="section-symbol">B</div></div>
-    <div id="profileContent" class="app-card"></div>
-  </section>
-
-  <section class="developer-banner">
-    <div class="developer-decoration">B</div>
-
-    <div class="developer-content">
-      <span class="eyebrow">FOR DEVELOPERS</span>
-      <h2>Build it. Publish it. Share it.</h2>
-      <p>
-        Turn your ideas into applications and introduce
-        your creations to the BRITUME community.
-      </p>
-    </div>
-
-    <button id="developerBannerButton" class="button button-light" type="button">
-      Developer Console ↗
-    </button>
-  </section>
-
-  <section class="brand-message">
-    <div class="brand-message-logo">B</div>
-    <h2>More than an app store.</h2>
-    <p>
-      A platform built for ideas, creativity,
-      developers and the future of technology.
-    </p>
-    <span>BRITUME — BUILT FROM A DREAM.</span>
-  </section>
-
+  <section id="adsScreen" class="store-section hidden" data-view-panel="ads"><div class="section-heading"><div><span class="eyebrow">GROW WITH BRITUME</span><h2>BRITUME Ads<span class="blue-dot">.</span></h2><p class="muted">Discover sponsored promotions and advertising opportunities.</p></div><div class="section-symbol">B</div></div><div id="adsContent" class="apps-grid" aria-live="polite">Connect to load sponsored campaigns.</div></section>
+  <section id="ownerScreen" class="store-section hidden" data-view-panel="owner"><div id="ownerDashboardContent" aria-live="polite"></div></section>
+  <section id="profileScreen" class="store-section hidden" data-view-panel="profile"><div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>Profile<span class="blue-dot">.</span></h2><p class="muted">Manage your BRITUME account and saved applications.</p></div><div class="section-symbol">B</div></div><div id="profileContent" class="app-card"></div></section>
+  <section class="developer-banner"><div class="developer-decoration">B</div><div class="developer-content"><span class="eyebrow">FOR DEVELOPERS</span><h2>Build it. Publish it. Share it.</h2><p>Turn your ideas into applications and introduce your creations to the BRITUME community.</p></div><button id="developerBannerButton" class="button button-light" type="button">Developer Console ↗</button></section>
+  <section class="brand-message"><div class="brand-message-logo">B</div><h2>More than an app store.</h2><p>A platform built for ideas, creativity, developers and the future of technology.</p><span>BRITUME — BUILT FROM A DREAM.</span></section>
 </main>
-
-<footer class="footer">
-  <div class="footer-brand">
-    <span class="footer-mark">B</span>
-    <div>
-      <strong>BRITUME APP STORE</strong>
-      <small>Built from a dream.</small>
-    </div>
-  </div>
-
-  <p>Discover apps. Explore possibilities.</p>
-
-  <span>© 2026 BRITUME</span>
-</footer>
-
-<dialog id="authDialog" class="auth-dialog">
-  <form id="authForm">
-
-    <button
-      type="button"
-      id="closeDialog"
-      class="dialog-close"
-      aria-label="Close">×</button>
-
-    <div class="auth-logo">B</div>
-
-    <span class="eyebrow">YOUR BRITUME JOURNEY</span>
-
-    <h2 id="authTitle">Welcome back.</h2>
-
-    <p id="authDescription" class="muted">
-      Sign in to your BRITUME account.
-    </p>
-
-    <label for="authEmail">Email address</label>
-    <input
-      id="authEmail"
-      type="email"
-      autocomplete="email"
-      required
-      placeholder="you@example.com">
-
-    <label for="authPassword">Password</label>
-    <input
-      id="authPassword"
-      type="password"
-      autocomplete="current-password"
-      required
-      minlength="6"
-      placeholder="Your password">
-
-    <p id="authError" class="form-message" role="alert"></p>
-
-    <button
-      id="authSubmit"
-      class="button button-primary full-width"
-      type="submit">
-      Sign in
-    </button>
-
-    <button
-      id="switchAuth"
-      class="text-button"
-      type="button">
-      Create an account instead
-    </button>
-
-  </form>
-</dialog>
-
+<footer class="footer"><div class="footer-brand"><span class="footer-mark">B</span><div><strong>BRITUME APP STORE</strong><small>Built from a dream.</small></div></div><p>Discover apps. Explore possibilities.</p><span>© 2026 BRITUME</span></footer>
+<dialog id="authDialog" class="auth-dialog"><form id="authForm"><button type="button" id="closeDialog" class="dialog-close" aria-label="Close">×</button><div class="auth-logo">B</div><span class="eyebrow">YOUR BRITUME JOURNEY</span><h2 id="authTitle">Welcome back.</h2><p id="authDescription" class="muted">Sign in to your BRITUME account.</p><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Your password"><p id="authError" class="form-message" role="alert"></p><button id="authSubmit" class="button button-primary full-width" type="submit">Sign in</button><button id="switchAuth" class="text-button" type="button">Create an account instead</button></form></dialog>
 <script>
-  const themeToggle = document.getElementById("themeToggle");
-  const root = document.documentElement;
-
-  function applyTheme(theme) {
-    root.dataset.theme = theme;
-
-    themeToggle.textContent =
-      theme === "dark" ? "🌙" : "☀️";
-
-    document.querySelector('meta[name="theme-color"]').content =
-      theme === "dark" ? "#090b10" : "#f1f3f8";
-  }
-
-  let savedTheme = "light";
-
-  try {
-    savedTheme = localStorage.getItem("britume-theme") || "light";
-  } catch (error) {}
-
-  applyTheme(savedTheme);
-
-  themeToggle.addEventListener("click", () => {
-    const nextTheme =
-      root.dataset.theme === "dark" ? "light" : "dark";
-
-    applyTheme(nextTheme);
-
-    try {
-      localStorage.setItem("britume-theme", nextTheme);
-    } catch (error) {}
-  });
-
+const themeToggle=document.getElementById("themeToggle"),root=document.documentElement;
+function applyTheme(theme){root.dataset.theme=theme;themeToggle.textContent=theme==="dark"?"🌙":"☀️";document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#090b10":"#f1f3f8";}
+let savedTheme="light";try{savedTheme=localStorage.getItem("britume-theme")||"light";}catch(e){}applyTheme(savedTheme);
+themeToggle.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem("britume-theme",next);}catch(e){}});
 </script>
-
 <script type="module" src="./src/app.js"></script>
-
-</body>
-</html>
+</body></html>
