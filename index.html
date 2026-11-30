@@ -17,7 +17,6 @@
 <header class="topbar">
   <a href="./" class="brand"><span class="brand-mark">B</span><span class="brand-name">BRITUME<small>APP STORE</small></span></a>
   <div class="header-actions">
-    <button class="button button-outline" type="button" data-nav-view="universal-search" aria-label="Universal Search" title="Universal Search">⌕</button>
     <button class="button button-outline" type="button" data-nav-view="profile" aria-label="Profile" title="Profile">♙</button>
     <button id="themeToggle" class="theme-button" type="button" aria-label="Change theme">☀️</button>
     <button id="loginButton" class="button button-outline">Sign in</button>
@@ -26,41 +25,64 @@
   </div>
 </header>
 <nav class="marketplace-nav" aria-label="Marketplace navigation">
-  <button class="button button-outline" type="button" data-nav-view="games">🎮 Games</button>
-  <button class="button button-outline" type="button" data-nav-view="apps">▦ Apps</button>
-  <button class="button button-outline" type="button" data-nav-view="saved">♡ Saved</button>
-  <button id="ownerNavButton" class="button button-outline hidden" type="button" data-nav-view="owner">Owner Dashboard</button>
-  <button class="button button-outline" type="button" data-nav-view="ads">▣ Ads</button>
+  <button class="market-nav-item" type="button" data-nav-view="apps" aria-label="Apps"><span class="nav-icon">▦</span><span>Apps</span></button>
+  <button class="market-nav-item" type="button" data-nav-view="games" aria-label="Games"><span class="nav-icon">🎮</span><span>Games</span></button>
+  <button class="market-nav-item" type="button" data-nav-view="saved" aria-label="Saved apps"><span class="nav-icon">♡</span><span>Saved</span></button>
+  <button class="market-nav-item" type="button" data-nav-view="ads" aria-label="Ads"><span class="nav-icon">▣</span><span>Ads</span></button>
+  <button id="ownerNavButton" class="market-nav-item hidden" type="button" data-nav-view="owner"><span class="nav-icon">◆</span><span>Owner</span></button>
 </nav>
 <main>
-  <section class="hero">
-    <div class="hero-content">
-      <span class="eyebrow">WELCOME TO BRITUME</span>
-      <h1>Discover apps.<br><span>Think bigger.</span></h1>
-      <p class="hero-copy">Your digital world starts here. Discover applications, explore new ideas and experience innovation with BRITUME.</p>
-      <div class="hero-actions">
-        <a href="#apps" class="button button-primary">Explore marketplace <span>↗</span></a>
-        <button id="developerButton" class="button button-outline">I'm a developer</button>
-      </div>
-      <div class="hero-signature">BUILT FROM A DREAM. DRIVEN BY DETERMINATION.</div>
-    </div>
-    <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="hero-logo">B<span class="logo-shine"></span></div><div class="floating-chip chip-one">BRITUME</div><div class="floating-chip chip-two">INNOVATION</div></div>
+  <section class="discover-search-wrap" aria-label="Marketplace search">
+    <div class="discover-search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search apps and games" aria-label="Search apps and games"><button id="clearSearch" type="button" aria-label="Clear search">×</button></div>
   </section>
-  <section class="welcome-strip"><div><span class="strip-dot"></span> YOUR WORLD OF APPLICATIONS</div><div>DISCOVER · EXPLORE · CREATE</div></section>
-  <section id="apps" class="store-section" data-view-panel="apps">
-    <div class="section-heading"><div><span class="eyebrow">THE BRITUME COLLECTION</span><h2>Explore the store<span class="blue-dot">.</span></h2><p class="muted">Discover apps published by developers on BRITUME.</p></div><div class="section-symbol">B</div></div>
-    <div id="inlineAdSlot" class="app-card hidden" aria-label="Sponsored marketplace promotion"></div>
-    <div class="search-row"><div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search apps..." aria-label="Search apps"></div><select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select></div>
-    <div class="results-heading"><h3>Available applications</h3><span class="live-indicator">● Marketplace</span></div>
-    <p id="statusMessage" class="status-message" role="status">Loading published apps...</p><div id="appsGrid" class="apps-grid"></div>
+  <section id="apps" class="store-section discover-section" data-view-panel="apps">
+    <div class="developer-question" id="developerQuestion">
+      <div><strong>Are you a developer?</strong><small>Set up your developer details and publish an app.</small></div>
+      <button id="developerButton" class="button button-primary" type="button">Yes, I'm a developer</button>
+    </div>
+    <div class="ad-board-row" aria-label="Sponsored advertising spaces">
+      <div id="discoverAdBoard" class="ad-board"><span class="ad-board-label">ADVERTISEMENT</span><div id="discoverAdContent">Ad space</div></div>
+      <div id="discoverAdBoard2" class="ad-board ad-board-secondary"><span class="ad-board-label">ADVERTISEMENT</span><div id="discoverAdContent2">Ad space</div></div>
+    </div>
+    <div class="apps-board-heading"><h2 id="appsBoardTitle">Apps</h2><span id="appsCount" class="apps-count">0</span></div>
+    <p id="statusMessage" class="status-message" role="status">Loading published apps...</p>
+    <div id="appsGrid" class="apps-grid"></div>
   </section>
   <section id="adsScreen" class="store-section hidden" data-view-panel="ads"><div class="section-heading"><div><span class="eyebrow">GROW WITH BRITUME</span><h2>BRITUME Ads<span class="blue-dot">.</span></h2><p class="muted">Discover sponsored promotions and advertising opportunities.</p></div><div class="section-symbol">B</div></div><div id="adsContent" class="apps-grid" aria-live="polite">Connect to load sponsored campaigns.</div></section>
   <section id="ownerScreen" class="store-section hidden" data-view-panel="owner"><div id="ownerDashboardContent" aria-live="polite"></div></section>
   <section id="profileScreen" class="store-section hidden" data-view-panel="profile"><div class="section-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>Profile<span class="blue-dot">.</span></h2><p class="muted">Manage your BRITUME account and saved applications.</p></div><div class="section-symbol">B</div></div><div id="profileContent" class="app-card"></div></section>
-  <section class="developer-banner"><div class="developer-decoration">B</div><div class="developer-content"><span class="eyebrow">FOR DEVELOPERS</span><h2>Build it. Publish it. Share it.</h2><p>Turn your ideas into applications and introduce your creations to the BRITUME community.</p></div><button id="developerBannerButton" class="button button-light" type="button">Developer Console ↗</button></section>
-  <section class="brand-message"><div class="brand-message-logo">B</div><h2>More than an app store.</h2><p>A platform built for ideas, creativity, developers and the future of technology.</p><span>BRITUME — BUILT FROM A DREAM.</span></section>
+  
+  
 </main>
 <footer class="footer"><div class="footer-brand"><span class="footer-mark">B</span><div><strong>BRITUME APP STORE</strong><small>Built from a dream.</small></div></div><p>Discover apps. Explore possibilities.</p><span>© 2026 BRITUME</span></footer>
+<dialog id="developerDialog" class="developer-dialog">
+  <form id="developerForm">
+    <button type="button" id="closeDeveloperDialog" class="dialog-close" aria-label="Close">×</button>
+    <span class="eyebrow">DEVELOPER SETUP</span><h2>Set up your app</h2>
+    <p class="muted">Complete the details below. Your first release will be submitted for review.</p>
+    <div class="developer-form-grid">
+      <label>Developer / studio name<input name="developerName" required maxlength="120" placeholder="Your studio name"></label>
+      <label>Contact email<input name="contactEmail" type="email" placeholder="you@example.com"></label>
+      <label>Website (optional)<input name="websiteUrl" type="url" placeholder="https://"></label>
+      <label>App name<input name="name" required maxlength="100" placeholder="App name"></label>
+      <label>Category<select name="category" required><option value="">Choose category</option><option>Tools</option><option>Education</option><option>Entertainment</option><option>Games</option><option>Business</option><option>Productivity</option><option>Social</option><option>Other</option></select></label>
+      <label>Android package name<input name="packageName" required placeholder="com.studio.app"></label>
+      <label>Version name<input name="versionName" required value="1.0"></label>
+      <label>Version code<input name="versionCode" type="number" min="1" value="1" required></label>
+      <label>Price amount<input name="priceAmount" type="number" min="0" step="0.01" value="0"></label>
+      <label>Currency<select name="priceCurrency"><option>USD</option><option>BWP</option></select></label>
+      <label class="wide-field">Short description<input name="shortDescription" maxlength="180" required placeholder="A short description of your app"></label>
+      <label class="wide-field">Full description<textarea name="description" rows="3" placeholder="What does your app do?"></textarea></label>
+      <label>App icon (PNG/JPG/WEBP/SVG)<input name="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+      <label>Banner image (optional)<input name="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+      <label class="wide-field">Android app file (.apk or .aab)<input name="buildFile" type="file" accept=".apk,.aab,application/vnd.android.package-archive" required></label>
+      <label>Privacy policy URL (optional)<input name="privacyPolicyUrl" type="url" placeholder="https://"></label>
+      <label>Release notes (optional)<input name="releaseNotes" placeholder="First release"></label>
+    </div>
+    <p id="developerFormMessage" class="form-message" role="status"></p>
+    <button id="submitDeveloperApp" class="button button-primary full-width" type="submit">Save details and submit app</button>
+  </form>
+</dialog>
 <dialog id="authDialog" class="auth-dialog"><form id="authForm"><button type="button" id="closeDialog" class="dialog-close" aria-label="Close">×</button><div class="auth-logo">B</div><span class="eyebrow">YOUR BRITUME JOURNEY</span><h2 id="authTitle">Welcome back.</h2><p id="authDescription" class="muted">Sign in to your BRITUME account.</p><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Your password"><p id="authError" class="form-message" role="alert"></p><button id="authSubmit" class="button button-primary full-width" type="submit">Sign in</button><button id="switchAuth" class="text-button" type="button">Create an account instead</button></form></dialog>
 <script>
 const themeToggle=document.getElementById("themeToggle"),root=document.documentElement;
