@@ -1,14 +1,15 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { mountOwnerControlCenter } from "./owner-control-center.js";
+import { createAppListing } from "./services/appStoreService.js";
 
 const supabaseUrl=window.BRITUME_SUPABASE_URL;
 const supabaseKey=window.BRITUME_SUPABASE_ANON_KEY;
 const $=id=>document.getElementById(id);
-const grid=$("appsGrid"),statusMessage=$("statusMessage"),searchInput=$("searchInput"),categoryFilter=$("categoryFilter");
+const grid=$("appsGrid"),statusMessage=$("statusMessage"),searchInput=$("searchInput");
 const loginButton=$("loginButton"),signupButton=$("signupButton"),logoutButton=$("logoutButton");
 const authDialog=$("authDialog"),authForm=$("authForm"),authTitle=$("authTitle"),authDescription=$("authDescription");
 const authEmail=$("authEmail"),authPassword=$("authPassword"),authError=$("authError"),authSubmit=$("authSubmit"),switchAuth=$("switchAuth");
-let supabase=null,allApps=[],currentUser=null,isPlatformOwner=false,authMode="login",savedAppIds=new Set(),reviewsByApp=new Map(),activeView="home";
+let supabase=null,allApps=[],currentUser=null,isPlatformOwner=false,authMode="login",savedAppIds=new Set(),reviewsByApp=new Map(),activeView="apps";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 const setStatus=m=>{if(statusMessage)statusMessage.textContent=m;};
 const formatPrice=(a,c)=>Number(a||0)<=0?"Free":`${esc(c||"USD")} ${Number(a).toFixed(2)}`;
@@ -16,7 +17,7 @@ function getPublicImageUrl(path){return path?supabase.storage.from("app-media").
 function averageRating(id){const r=reviewsByApp.get(id)||[];return r.length?r.reduce((s,x)=>s+Number(x.rating),0)/r.length:null;}
 function renderApps(apps){
   grid.innerHTML="";
-  if(!apps.length){grid.innerHTML='<div class="empty-state"><h3>No apps found</h3><p>Try another search or category.</p></div>';return;}
+  if(!apps.length){grid.innerHTML='<div class="empty-state"><h3>No apps yet</h3></div>';return;}
   for(const app of apps){
     const card=document.createElement("article");card.className="app-card";
     const image=getPublicImageUrl(app.icon_path),rating=averageRating(app.id),saved=savedAppIds.has(app.id);
@@ -29,11 +30,11 @@ function renderApps(apps){
   grid.querySelectorAll(".review").forEach(b=>b.onclick=()=>openReviewDialog(b.dataset.id));
 }
 function applyFilters(){
-  const term=searchInput.value.trim().toLowerCase(),cat=categoryFilter.value;
-  let list=allApps.filter(a=>(!term||[a.name,a.short_description,a.description,a.category].join(" ").toLowerCase().includes(term))&&(!cat||a.category===cat));
+  const term=searchInput.value.trim().toLowerCase();
+  let list=allApps.filter(a=>(!term||[a.name,a.short_description,a.description,a.category].join(" ").toLowerCase().includes(term)));
   if(activeView==="games")list=list.filter(a=>/game|gaming|arcade|puzzle|action|casual/i.test(`${a.category||""} ${a.name}`));
   if(activeView==="saved")list=list.filter(a=>savedAppIds.has(a.id));
-  renderApps(list);setStatus(`${list.length} ${activeView==="saved"?"saved":"available"} application${list.length===1?"":"s"}`);
+  renderApps(list);const count=$("appsCount");if(count)count.textContent=String(list.length);const title=$("appsBoardTitle");if(title)title.textContent=activeView==="games"?"Games":activeView==="saved"?"Saved apps":"Apps";setStatus(`${list.length} ${activeView==="saved"?"saved":"available"} ${activeView==="games"?"games":"apps"}`);
 }
 async function loadReviews(){
   const {data,error}=await supabase.from("reviews").select("id,app_id,user_id,rating,title,body,created_at").eq("moderation_status","visible");
@@ -50,8 +51,7 @@ async function loadApps(){
   setStatus("Loading published apps...");
   const {data,error}=await supabase.from("apps").select("id,name,short_description,description,category,icon_path,price_amount,price_currency,status,published_at").eq("status","published").order("published_at",{ascending:false});
   if(error){console.error(error);setStatus("Could not load apps. Check your Supabase connection and apps table policies.");return;}
-  allApps=data||[];categoryFilter.innerHTML='<option value="">All categories</option>';
-  [...new Set(allApps.map(a=>a.category).filter(Boolean))].sort().forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;categoryFilter.appendChild(o);});
+  allApps=data||[];
   await loadReviews();await loadSavedApps();applyFilters();await loadAds();
 }
 function openAuth(mode){authMode=mode;authError.textContent="";const signup=mode==="signup";authTitle.textContent=signup?"Create account":"Sign in";authDescription.textContent=signup?"Create your BRITUME account.":"Sign in to your BRITUME account.";authSubmit.textContent=signup?"Create account":"Sign in";switchAuth.textContent=signup?"Already have an account? Sign in":"Create an account instead";authPassword.autocomplete=signup?"new-password":"current-password";if(!authDialog.open)authDialog.showModal();}
@@ -99,14 +99,16 @@ async function submitReview(e){
   $("reviewDialog").close();e.target.reset();await loadReviews();applyFilters();
 }
 async function loadAds(){
-  const panel=$("adsContent");if(!panel)return;panel.textContent="Loading sponsored promotions...";
+  const panel=$("adsContent"),board=$("discoverAdContent"),board2=$("discoverAdContent2");
+  if(panel)panel.textContent="Loading sponsored promotions...";
   const now=new Date().toISOString();
   const {data,error}=await supabase.from("advertisements").select("id,title,description,image_url,target_url,placement").eq("status","active").lte("starts_at",now).or(`ends_at.is.null,ends_at.gte.${now}`).order("created_at",{ascending:false});
-  const slot=$("inlineAdSlot");
-  if(error){panel.textContent="Sponsored promotions are not available yet.";slot.classList.add("hidden");console.warn(error.message);return;}
-  if(!data?.length){panel.innerHTML="<h3>BRITUME Ads</h3><p>No sponsored promotions are running right now.</p>";slot.classList.add("hidden");return;}
-  const html=a=>`<span class="category-label">Sponsored · ${esc(a.placement||"Marketplace")}</span><h3>${esc(a.title)}</h3><p>${esc(a.description||"")}</p>${a.image_url?`<img src="${esc(a.image_url)}" alt="" loading="lazy">`:""}${a.target_url?`<a class="button button-primary" href="${esc(a.target_url)}" target="_blank" rel="noopener noreferrer">Learn more ↗</a>`:""}`;
-  panel.innerHTML=data.map(a=>`<article class="app-card">${html(a)}</article>`).join("");slot.innerHTML=html(data[0]);slot.classList.remove("hidden");
+  if(error){if(panel)panel.textContent="No sponsored campaigns available.";if(board)board.textContent="Ad space available";if(board2)board2.textContent="Ad space available";console.warn(error.message);return;}
+  const html=a=>`<span class="category-label">Sponsored</span><h3>${esc(a.title)}</h3>${a.description?`<p>${esc(a.description)}</p>`:""}${a.image_url?`<img src="${esc(a.image_url)}" alt="" loading="lazy">`:""}${a.target_url?`<a href="${esc(a.target_url)}" target="_blank" rel="noopener noreferrer">Learn more ↗</a>`:""}`;
+  if(!data?.length){if(panel)panel.innerHTML='<div class="ad-empty">No sponsored ads yet.</div>';if(board)board.textContent="Ad space available";if(board2)board2.textContent="Ad space available";return;}
+  if(panel)panel.innerHTML=data.map(a=>`<article class="app-card">${html(a)}</article>`).join("");
+  if(board)board.innerHTML=html(data[0]);
+  if(board2)board2.innerHTML=data[1]?html(data[1]):'<span class="ad-placeholder">Your ad could appear here</span>';
 }
 async function renderProfile(){
   const p=$("profileContent");if(!p)return;
@@ -122,14 +124,15 @@ function navigate(view){
   activeView=view;
   document.querySelectorAll("[data-view-panel]").forEach(p=>{const appView=["home","apps","games","saved","search","universal-search"].includes(view);p.classList.toggle("hidden",p.dataset.viewPanel==="apps"?!appView:p.dataset.viewPanel!==view);});
   document.querySelectorAll("[data-nav-view]").forEach(b=>b.setAttribute("aria-current",b.dataset.navView===view?"page":"false"));
-  if(["search","universal-search"].includes(view)){$("apps").scrollIntoView({behavior:"smooth"});searchInput.focus();}
+  if(["search","universal-search"].includes(view)){navigate("apps");searchInput.focus();}
   else if(["home","apps","games","saved"].includes(view)){$("apps").scrollIntoView({behavior:"smooth"});applyFilters();}
   else if(view==="ads"){$("adsScreen").scrollIntoView({behavior:"smooth"});loadAds();}
   else if(view==="profile"){$("profileScreen").scrollIntoView({behavior:"smooth"});renderProfile();}
   else if(view==="owner"){if(!isPlatformOwner)return navigate("home");$("ownerScreen").scrollIntoView({behavior:"smooth"});renderOwnerDashboard();}
 }
 document.querySelectorAll("[data-nav-view]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.navView)));
-searchInput.addEventListener("input",()=>{activeView="search";applyFilters();});categoryFilter.addEventListener("change",applyFilters);
+searchInput.addEventListener("input",()=>{activeView="apps";applyFilters();});
+$("clearSearch").addEventListener("click",()=>{searchInput.value="";activeView="apps";applyFilters();searchInput.focus();});
 authForm.addEventListener("submit",async e=>{
   e.preventDefault();authError.textContent="";authSubmit.disabled=true;authSubmit.textContent="Please wait...";
   const creds={email:authEmail.value.trim(),password:authPassword.value};
@@ -141,14 +144,41 @@ authForm.addEventListener("submit",async e=>{
 });
 switchAuth.onclick=()=>openAuth(authMode==="login"?"signup":"login");loginButton.onclick=()=>openAuth("login");signupButton.onclick=()=>openAuth("signup");$("closeDialog").onclick=()=>authDialog.close();
 logoutButton.onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)return alert(error.message);await updateAuthUI();await loadApps();};
+function openDeveloperDialog(profile=null){
+  const d=$("developerDialog"),f=$("developerForm");
+  if(profile){f.elements.developerName.value=profile.developer_name||"";f.elements.contactEmail.value=profile.contact_email||currentUser.email||"";f.elements.websiteUrl.value=profile.website_url||"";}
+  else if(currentUser){f.elements.contactEmail.value=currentUser.email||"";}
+  $("developerFormMessage").textContent="";d.showModal();
+}
 async function openDeveloperConsole(){
-  if(!requireSignIn("Sign in first to register as a developer."))return;
+  if(!requireSignIn("Sign in first to set up your developer account."))return;
   const {data:profile,error}=await supabase.from("developer_profiles").select("developer_name,contact_email,website_url,verification_status").eq("user_id",currentUser.id).maybeSingle();
   if(error)return alert(`Could not check your developer profile: ${error.message}`);
-  if(!profile)return alert("Your developer registration form is not included in this replacement build. Your existing developer data has not been changed.");
-  alert(`Developer profile found: ${profile.developer_name}. Use your existing developer upload workflow if already configured.`);
+  openDeveloperDialog(profile);
 }
-$("developerButton").onclick=openDeveloperConsole;$("developerBannerButton").onclick=openDeveloperConsole;
+$("developerButton").onclick=openDeveloperConsole;
+$("closeDeveloperDialog").onclick=()=>$("developerDialog").close();
+$("developerForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser)return;
+  const f=e.currentTarget,fd=new FormData(f),button=$("submitDeveloperApp"),message=$("developerFormMessage");
+  const value=name=>String(fd.get(name)||"").trim();
+  const buildFile=f.elements.buildFile.files[0];
+  if(!buildFile){message.textContent="Choose your APK or AAB file.";return;}
+  button.disabled=true;button.textContent="Uploading and saving...";message.textContent="Your app is being uploaded. Keep this page open.";
+  try{
+    const result=await createAppListing(supabase,{
+      developerName:value("developerName"),contactEmail:value("contactEmail"),websiteUrl:value("websiteUrl"),
+      name:value("name"),shortDescription:value("shortDescription"),description:value("description"),category:value("category"),
+      packageName:value("packageName"),versionName:value("versionName"),versionCode:value("versionCode"),
+      priceAmount:value("priceAmount"),priceCurrency:value("priceCurrency"),privacyPolicyUrl:value("privacyPolicyUrl"),
+      releaseNotes:value("releaseNotes"),iconFile:f.elements.iconFile.files[0]||null,bannerFile:f.elements.bannerFile.files[0]||null,buildFile
+    });
+    message.textContent=`${result.app.name} was submitted as a draft. Its release is waiting for review.`;
+    await loadApps();
+    setTimeout(()=>$("developerDialog").close(),1600);
+  }catch(error){message.textContent=error.message||"Could not submit the app.";}
+  finally{button.disabled=false;button.textContent="Save details and submit app";}
+});
 if(!supabaseUrl||!supabaseKey){setStatus("Supabase configuration is missing. Check src/config.js.");$("adsContent").textContent="Connect Supabase to load advertising campaigns.";}
 else{
   supabase=createClient(supabaseUrl,supabaseKey);

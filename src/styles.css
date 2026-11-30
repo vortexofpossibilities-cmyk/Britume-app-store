@@ -847,3 +847,29 @@ button {
     font-size: 42px;
   }
 }
+
+
+/* BRITUME DISCOVER — compact marketplace layout */
+.marketplace-nav{position:sticky;top:76px;z-index:18;display:flex;justify-content:center;align-items:center;gap:10px;padding:10px 4%;background:var(--header);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.market-nav-item{min-width:88px;min-height:48px;padding:6px 15px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;background:var(--surface);color:var(--muted);font-weight:750;box-shadow:var(--shadow)}
+.market-nav-item[aria-current="page"]{color:var(--blue);outline:2px solid color-mix(in srgb,var(--blue) 48%,transparent)}
+.nav-icon{font-size:20px;line-height:1}
+.discover-search-wrap{position:sticky;top:134px;z-index:17;padding:12px 5%;background:var(--bg);}
+.discover-search{max-width:920px;margin:auto;min-height:54px;display:flex;align-items:center;gap:12px;padding:0 17px;border-radius:17px;background:var(--surface);box-shadow:var(--inset)}
+.discover-search>span{font-size:25px;color:var(--blue)}
+.discover-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
+.discover-search button{width:32px;height:32px;border:0;border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:20px}
+.discover-section{padding-top:18px;min-height:65vh}
+.developer-question{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:15px 18px;border-radius:17px;background:var(--surface);box-shadow:var(--shadow)}
+.developer-question strong,.developer-question small{display:block}.developer-question small{margin-top:4px;color:var(--muted);font-size:12px}
+.ad-board-row{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin:0 0 26px}
+.ad-board{min-height:112px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px 18px;border:1px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:16px;background:linear-gradient(120deg,var(--surface),var(--surface-2));color:var(--muted);font-size:13px}
+.ad-board-label{font-size:9px;font-weight:900;letter-spacing:1.5px;color:var(--muted)}
+.ad-board h3{margin:0;color:var(--text);font-size:16px}.ad-board p{margin:0;max-width:500px}.ad-board img{max-height:66px;max-width:100%;object-fit:contain;object-position:left}.ad-board a{color:var(--blue);font-weight:800;text-decoration:none}
+.apps-board-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}.apps-board-heading h2{margin:0;font-size:22px}.apps-count{min-width:30px;padding:5px 9px;text-align:center;border-radius:20px;background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:800}
+.apps-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-items:stretch;gap:18px}
+.app-card{min-width:0;display:flex;flex-direction:column}.app-card-top{align-items:center}.app-card-title{min-width:0}.app-card-title h3{overflow-wrap:anywhere}.app-icon{width:62px;height:62px;flex:0 0 62px;border-radius:17px;object-fit:cover}.app-card-bottom{margin-top:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.app-card-bottom .button{min-height:36px;padding:8px 11px;font-size:12px}.app-card-bottom strong{margin-right:auto}
+.developer-dialog{width:min(760px,calc(100% - 24px));max-height:90vh;overflow:auto;padding:24px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow)}
+.developer-dialog::backdrop{background:#050914b5;backdrop-filter:blur(6px)}.developer-dialog form{display:flex;flex-direction:column;gap:12px}.developer-dialog h2{margin:0}.developer-dialog .muted{margin:0 0 5px}.developer-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.developer-form-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:750}.developer-form-grid input,.developer-form-grid select,.developer-form-grid textarea{width:100%;min-height:42px;padding:10px;color:var(--text);background:var(--bg);border:0;border-radius:10px;box-shadow:var(--inset);font:inherit;font-size:13px}.developer-form-grid textarea{resize:vertical}.wide-field{grid-column:1/-1}
+@media(max-width:760px){.topbar{top:0;min-height:64px}.marketplace-nav{top:64px;justify-content:space-around;gap:5px;padding:8px 3%}.market-nav-item{min-width:0;flex:1;flex-direction:column;gap:3px;padding:6px 4px;font-size:10px;min-height:50px}.nav-icon{font-size:19px}.discover-search-wrap{top:122px;padding:9px 4%}.discover-search{min-height:48px}.discover-section{padding:10px 4% 45px}.developer-question{align-items:flex-start;flex-direction:column}.developer-question .button{width:100%}.ad-board-row{grid-template-columns:1fr;gap:9px}.ad-board{min-height:88px}.apps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.app-card{padding:13px}.app-icon{width:48px;height:48px;flex-basis:48px;border-radius:13px}.app-card-title h3{font-size:14px}.app-description{font-size:11px}.app-card-bottom .button{flex:1}.developer-form-grid{grid-template-columns:1fr}.wide-field{grid-column:auto}.developer-dialog{padding:18px}}
+@media(max-width:380px){.apps-grid{grid-template-columns:1fr}.market-nav-item{font-size:9px}}
