@@ -1,20 +1,20 @@
-BRITUME OWNER ACCOUNT SETUP
+BRITUME APP STORE — EXISTING OWNER ACCOUNT ASSIGNMENT
 
-This patch adds a secure owner role and a private Owner Dashboard entry point.
-It does not create a second account and does not change the existing login.
+The existing Supabase login Heavenlyaltarministry@gmail.com is the account to receive the private owner role. No second account is created and no password is changed.
 
-SUPABASE STEPS
-1. Open the SQL Editor in the BRITUME-APP-STORE Supabase project.
-2. Run supabase/migrations/20261128000300_britume_owner_role.sql.
-3. Open supabase/OWNER-ASSIGNMENT.sql.
-4. Replace YOUR_EXISTING_LOGIN_EMAIL with the exact email address used by your existing BRITUME login.
-5. Run that assignment SQL. Confirm the result shows only your intended account with role = owner.
-6. Deploy the updated website files.
-7. Sign out and sign back in. The Owner Dashboard navigation appears only for the account with the owner role.
+IMPORTANT: The ZIP prepares the correct SQL, but it cannot change the live Supabase database by itself. You must run the SQL once in your Supabase project.
 
-SECURITY NOTES
-- Do not add owner status to signup metadata or frontend configuration.
-- Do not put a Supabase service-role key in browser files.
-- The platform_roles table has no client insert/update/delete policy. Owner assignment is performed through trusted SQL.
-- Database row-level security checks the owner role for the initial admin data access.
-- Existing user authentication and developer registration flows are retained.
+STEPS
+1. Open the Supabase project: https://supabase.com/dashboard/project/msorkakhtpxhthapnies/sql/new
+2. Confirm the owner-role migration has already been run. If it has not, first run: supabase/migrations/20261128000300_britume_owner_role.sql (after the foundation and advertisements migrations).
+3. Open this project's file: supabase/OWNER-ASSIGNMENT.sql
+4. Copy the entire file and paste it into the Supabase SQL Editor.
+5. Click Run. The verification query at the bottom should return Heavenlyaltarministry@gmail.com with role = owner.
+6. Open BRITUME APP STORE, sign out, then sign back in with that existing email and password. The Owner Dashboard navigation should then appear.
+
+If the SQL reports that no existing Auth account was found, the email is not registered in this Supabase project's Authentication users. Do not create another owner account; first confirm which email is used by the working BRITUME login.
+
+SECURITY
+- Never share your password or a Supabase secret/service-role key.
+- Owner assignment is performed in trusted SQL, not in browser code or signup metadata.
+- The platform_roles table has no client insert/update/delete policy.
