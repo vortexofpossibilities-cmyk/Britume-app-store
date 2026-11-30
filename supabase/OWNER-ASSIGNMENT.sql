@@ -1,16 +1,35 @@
--- Run this in the Supabase SQL Editor AFTER applying migration
--- 20261128000300_britume_owner_role.sql.
--- Replace the email below with the exact email used by your existing BRITUME login.
--- This does not create a new account or change the user's password.
+-- BRITUME APP STORE: assign the existing login as the single platform owner.
+-- Run this in Supabase SQL Editor for project msorkakhtpxhthapnies.
+-- This does not create a new Auth account or change the password.
 
-insert into public.platform_roles (user_id, role)
-select p.id, 'owner'
-from auth.users u
-join public.profiles p on p.id = u.id
-where lower(u.email) = lower('YOUR_EXISTING_LOGIN_EMAIL')
-on conflict (user_id) do update set role = excluded.role;
+do $$
+declare
+  target_user_id uuid;
+begin
+  select u.id
+    into target_user_id
+  from auth.users as u
+  where lower(u.email) = lower('Heavenlyaltarministry@gmail.com')
+  limit 1;
 
--- Confirm that exactly your intended account has the owner role:
+  if target_user_id is null then
+    raise exception 'No existing Supabase Auth account was found for Heavenlyaltarministry@gmail.com. Sign in or register with that email first, then run this SQL again.';
+  end if;
+
+  -- Ensure the profile row exists because platform_roles references profiles(id).
+  insert into public.profiles (id)
+  values (target_user_id)
+  on conflict (id) do nothing;
+
+  insert into public.platform_roles (user_id, role)
+  values (target_user_id, 'owner')
+  on conflict (user_id) do update
+    set role = excluded.role;
+end;
+$$;
+
+-- Verification: this should return Heavenlyaltarministry@gmail.com | owner.
 select u.email, pr.role, pr.created_at
-from public.platform_roles pr
-join auth.users u on u.id = pr.user_id;
+from public.platform_roles as pr
+join auth.users as u on u.id = pr.user_id
+where lower(u.email) = lower('Heavenlyaltarministry@gmail.com');
