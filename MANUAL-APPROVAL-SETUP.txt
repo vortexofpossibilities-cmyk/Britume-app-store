@@ -1,0 +1,34 @@
+BRITUME APP STORE — MANUAL APPROVAL UPDATE
+
+Approval rules in this update:
+1. Closed testing requires explicit BRITUME owner approval.
+2. After approval, five different signed-in testers are required.
+3. The seven-day timer begins only when tester number five joins.
+4. A public release request can be submitted only after the full seven days.
+5. Public release requires a second, explicit BRITUME owner approval.
+6. If the owner is unavailable, requests remain pending. Nothing is auto-approved or auto-published.
+
+INSTALLATION
+1. Back up your current GitHub repository before replacing files.
+2. Open Supabase SQL Editor for project msorkakhtpxhthapnies:
+   https://supabase.com/dashboard/project/msorkakhtpxhthapnies/sql/new
+3. Run the existing migration first if it has not already been run:
+   supabase/migrations/20261201000100_britume_developer_testing.sql
+4. Run this new migration:
+   supabase/migrations/20261201000200_britume_manual_approvals.sql
+5. Upload/replace the files from this ZIP in your GitHub repository, preserving their folders.
+6. Wait for the GitHub Pages deployment to finish, then test using a developer account and the owner account.
+
+OWNER ACCOUNT
+The owner must already have role='owner' in public.platform_roles. Never put a service-role or secret key in browser files.
+
+IMPORTANT TESTS BEFORE PUBLIC LAUNCH
+- Submit a closed testing request and confirm it appears in Owner > Approvals.
+- Confirm testers cannot join while approval is pending or rejected.
+- Approve it as the owner, then confirm five distinct accounts are needed.
+- Confirm the seven-day timer starts on the fifth tester.
+- Confirm a release request is blocked until the seven days have elapsed.
+- Confirm the release request appears in Owner > Approvals.
+- Approve as owner and confirm the app becomes published; reject and confirm it remains unpublished.
+
+This update adds the workflow and database protections. It has not been tested against your live Supabase project or real user accounts. Do not assume the app is production-ready until the checks above pass.
