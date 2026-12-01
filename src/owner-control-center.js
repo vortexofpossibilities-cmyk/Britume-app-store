@@ -1,6 +1,6 @@
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 const NAV = [
-  ["overview","Overview","⌂"],["analytics","Analytics","▥"],["users","Users","♙"],
+  ["overview","Overview","⌂"],["approvals","Approvals","✓"],["analytics","Analytics","▥"],["users","Users","♙"],
   ["developers","Developers","◇"],["applications","Applications","▦"],
   ["finances","Finances","＄"],["storage","Storage","▤"],["advertisements","Advertisements","▣"],
   ["security","Security","⬡"],["notifications","Notifications","✉"],["settings","Settings","⚙"]
@@ -17,12 +17,33 @@ export async function mountOwnerControlCenter({supabase,user,container}){
     container.querySelectorAll("[data-occ-nav]").forEach(b=>b.classList.toggle("active",b.dataset.occNav===active));
     container.querySelector("#occ-title").textContent=NAV.find(x=>x[0]===active)?.[1]||"Overview";
     content.innerHTML='<p class="occ-loading">Loading data…</p>';
+    if(active==="approvals"){
+      const [tests,releases]=await Promise.all([
+        supabase.from("closed_tests").select("id,app_id,developer_id,approval_status,created_at,apps(name)").eq("approval_status","pending").order("created_at",{ascending:true}),
+        supabase.from("release_requests").select("id,app_id,developer_id,status,requested_at,apps(name)").eq("status","pending").order("requested_at",{ascending:true})
+      ]);
+      const cards=(rows,type)=>rows?.length?rows.map(row=>`<article class="occ-approval-card"><div><b>${esc(row.apps?.name||"Unnamed app")}</b><small>${type==="test"?"Closed testing request":"Public release request"} · ${new Date(type==="test"?row.created_at:row.requested_at).toLocaleString()}</small><small>Developer: ${esc(row.developer_id)}</small></div><div class="occ-approval-actions"><button type="button" class="occ-approve" data-review="${type}" data-id="${esc(row.id)}" data-decision="approved">Approve</button><button type="button" class="occ-reject" data-review="${type}" data-id="${esc(row.id)}" data-decision="rejected">Reject</button></div></article>`).join(""):`<p>No pending ${type==="test"?"closed testing":"public release"} requests.</p>`;
+      content.innerHTML=`<div class="occ-panel"><div class="occ-panel-head"><h3>Closed testing approvals</h3><span>Manual owner review</span></div>${tests.error?`<p class="occ-error">${esc(tests.error.message)}</p>`:cards(tests.data,"test")}</div><div class="occ-panel"><div class="occ-panel-head"><h3>Public release approvals</h3><span>Manual owner review</span></div>${releases.error?`<p class="occ-error">${esc(releases.error.message)}</p>`:cards(releases.data,"release")}</div><p id="occ-approval-message" class="occ-note">Approving a public release publishes the app only after the full 7-day closed test.</p>`;
+      content.querySelectorAll("[data-review]").forEach(button=>button.addEventListener("click",async()=>{
+        const note=window.prompt("Add a note for the developer (optional):")||null;
+        button.disabled=true;
+        const rpc=button.dataset.review==="test"?"britume_review_closed_test":"britume_review_public_release";
+        const args=button.dataset.review==="test"?{p_test_id:button.dataset.id,p_decision:button.dataset.decision,p_note:note}:{p_request_id:button.dataset.id,p_decision:button.dataset.decision,p_note:note};
+        const {error}=await supabase.rpc(rpc,args);
+        const message=content.querySelector("#occ-approval-message");
+        if(error){message.textContent=`Could not complete review: ${error.message}`;button.disabled=false;return;}
+        message.textContent=button.dataset.decision==="approved"?"Approved. The workflow has been updated.":"Rejected. The developer will see the decision.";
+        await render();
+      }));
+      return;
+    }
     if(active==="overview"||active==="analytics"){
       const tables=["profiles","developer_profiles","apps","purchases","notifications"];
       const labels=["Registered users","Developers","Applications","Purchases","Notifications"];
       const values=await Promise.all(tables.map(count));
       const latest=await supabase.from("apps").select("id,name,status,created_at").order("created_at",{ascending:false}).limit(8);
-      content.innerHTML=`<div class="occ-welcome"><div><span>OWNER COMMAND</span><h2>${active==="overview"?"Platform at a glance":"Marketplace analytics"}</h2><p>Monitor activity across the BRITUME marketplace.</p></div><div class="occ-live">● LIVE DATA</div></div><div class="occ-stats">${values.map((v,i)=>`<article class="occ-stat"><small>${labels[i]}</small><strong>${v.value}</strong>${v.error?`<em>${esc(v.error)}</em>`:""}</article>`).join("")}</div><div class="occ-panel"><div class="occ-panel-head"><h3>Recently submitted applications</h3><span>Latest 8</span></div>${latest.error?`<p class="occ-error">${esc(latest.error.message)}</p>`:(latest.data||[]).length?`<div class="occ-table-wrap"><table><thead><tr><th>Application</th><th>Status</th><th>Submitted</th></tr></thead><tbody>${latest.data.map(a=>`<tr><td>${esc(a.name)}</td><td><span class="occ-status">${esc(a.status||"unknown")}</span></td><td>${a.created_at?new Date(a.created_at).toLocaleDateString():"—"}</td></tr>`).join("")}</tbody></table></div>`:"<p>No applications have been submitted.</p>"}</div>`;
+      content.innerHTML=`<div class="occ-welcome"><div><span>OWNER COMMAND</span><h2>${active==="overview"?"Platform at a glance":"Marketplace analytics"}</h2><p>Monitor activity across the BRITUME marketplace.</p></div><div class="occ-live">● LIVE DATA</div></div>${active==="overview"?`<div class="occ-panel"><div class="occ-panel-head"><h3>Unfinished work and pending checks</h3><span>Live checks</span></div><p>Apps are not public until you approve their release. Closed tests also wait for your approval. Developer-submitted information and app files still require real testing before launch.</p><button type="button" data-open-approvals>Review pending approvals</button></div>`:""}<div class="occ-stats">${values.map((v,i)=>`<article class="occ-stat"><small>${labels[i]}</small><strong>${v.value}</strong>${v.error?`<em>${esc(v.error)}</em>`:""}</article>`).join("")}</div><div class="occ-panel"><div class="occ-panel-head"><h3>Recently submitted applications</h3><span>Latest 8</span></div>${latest.error?`<p class="occ-error">${esc(latest.error.message)}</p>`:(latest.data||[]).length?`<div class="occ-table-wrap"><table><thead><tr><th>Application</th><th>Status</th><th>Submitted</th></tr></thead><tbody>${latest.data.map(a=>`<tr><td>${esc(a.name)}</td><td><span class="occ-status">${esc(a.status||"unknown")}</span></td><td>${a.created_at?new Date(a.created_at).toLocaleDateString():"—"}</td></tr>`).join("")}</tbody></table></div>`:"<p>No applications have been submitted.</p>"}</div>`;
+      content.querySelector("[data-open-approvals]")?.addEventListener("click",()=>{active="approvals";render();});
       return;
     }
     const config={
